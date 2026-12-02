@@ -26,16 +26,35 @@ Environment variables:
 Without `DATABASE_URL`, data is stored in `backend/data/thriftloop.db` and uploaded
 photos go to `backend/uploads/`.
 
-## Implemented API (MVP)
+### Password recovery delivery
+- `THRIFTLOOP_SMTP_HOST`, `THRIFTLOOP_SMTP_PORT` (default `587`),
+  `THRIFTLOOP_SMTP_USER`, `THRIFTLOOP_SMTP_PASSWORD`,
+  `THRIFTLOOP_SMTP_FROM`, `THRIFTLOOP_SMTP_SSL` (optional) - email OTP delivery
+- `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` - SMS OTP delivery
+- `FAST2SMS_API_KEY` - alternative India SMS OTP provider
+- `THRIFTLOOP_OTP_DEBUG=1` - local testing only. Returns the code in the API response.
+  Never enable this on a public production site.
+
+If neither email nor SMS is configured, password recovery returns HTTP 503 with a
+clear "not configured" message instead of exposing a code.
+
+### Payments
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` - enables online payments through Razorpay
+- When these are missing, checkout still works and places the order as cash on delivery
+- `GET /api/payments/config` reports whether online payment is enabled
+
+## Implemented API
 
 ### Health
 - `GET /api/health`
 
 ### Auth
 - `POST /api/auth/login` `{ email, password, role? }` -> `{ token, user }`
-- `POST /api/auth/register-customer` `{ email, password, name? }` -> `{ token, user }`
+- `POST /api/auth/register-customer` `{ email, password, name?, phone? }` -> `{ token, user }`
 - `GET /api/auth/me` (Bearer token)
 - `POST /api/auth/logout`
+- `POST /api/auth/forgot-password` `{ identifier }` (email or mobile) -> sends a 6-digit code
+- `POST /api/auth/reset-password` `{ identifier, code, password }` -> resets password, logs out old sessions
 
 ### Seller invites (admin)
 - `GET /api/admin/invites` (admin Bearer token)
@@ -53,8 +72,15 @@ photos go to `backend/uploads/`.
 - `GET /api/products/:id`
 
 ### Orders (fulfillment: seller hands over to ThriftLoop, ThriftLoop delivers to customer)
+- `POST /api/checkout/create` (customer Bearer token)
+  `{ items: [{ product_id, quantity }], buyer_delivery_address, buyer_phone, preferred_delivery_time?, note? }`
+  - creates one or more orders under a shared `checkout_ref`
+  - creates a Razorpay order when payment keys are configured, otherwise marks payment as cash on delivery
+- `POST /api/checkout/verify` (customer Bearer token)
+  `{ checkout_ref, razorpay_order_id, razorpay_payment_id, razorpay_signature }`
+  - verifies the Razorpay signature server-side and marks the orders paid
 - `POST /api/orders` `{ product_id, buyer_delivery_address, buyer_phone, preferred_delivery_time?, note? }`
-  - creates order, marks one-of-one product as sold (MVP behavior)
+  - legacy single-item endpoint; creates an unpaid order
 - `GET /api/orders` (Bearer token; scoped by role: admin all, seller own, customer own)
 - `POST /api/orders/:id/status` `{ status }` (admin/seller) to update handover/delivery status
 
@@ -75,7 +101,7 @@ photos go to `backend/uploads/`.
 - Seller verification/approval workflow and moderation
 - Pagination, search and filters
 - Review eligibility (only after a delivered order) and duplicate prevention
-- Payment gateway integration + webhooks
+- Razorpay webhooks for asynchronous payment confirmation
 - Notifications (email/SMS/WhatsApp)
 - Production hardening (restrict CORS origins, rate limits, structured session storage, audit logs)
 

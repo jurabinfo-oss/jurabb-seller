@@ -786,6 +786,139 @@ button:focus-visible {
     text-decoration: none;
 }
 
+/* Password visibility + auth helpers */
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field input {
+    padding-right: 3rem !important;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.55rem;
+    transform: translateY(-50%);
+    width: 2.15rem;
+    height: 2.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: var(--pink-berry);
+    background: rgba(178, 58, 99, 0.08);
+}
+
+.password-toggle.is-visible {
+    color: var(--pink-berry);
+}
+
+.auth-links {
+    text-align: right;
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+}
+
+.auth-links a {
+    color: var(--pink-berry);
+    text-decoration: none;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.auth-note {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin: 0.35rem 0 1rem;
+}
+
+.modal-wide {
+    max-width: 520px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    resize: vertical;
+}
+
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--pink-berry);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(178, 58, 99, 0.09);
+}
+
+.checkout-summary {
+    background: var(--surface-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.25rem;
+}
+
+.checkout-summary h4 {
+    margin-bottom: 0.65rem;
+    font-size: 1rem;
+}
+
+.checkout-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+
+.checkout-line strong {
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.checkout-total {
+    margin-top: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--border-color);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.checkout-total strong {
+    color: var(--pink-berry);
+    font-size: 1.05rem;
+}
+
 /* Responsive */
 @media (max-width: 968px) {
     .hero-container {

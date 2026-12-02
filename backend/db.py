@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK(role IN ('admin','seller','customer')),
     name TEXT,
+    phone TEXT,
     created_at TEXT NOT NULL
 );
 
@@ -203,11 +204,30 @@ CREATE TABLE IF NOT EXISTS orders (
     note TEXT,
     status TEXT NOT NULL DEFAULT 'requested',
     amount REAL NOT NULL,
+    checkout_ref TEXT,
+    payment_status TEXT NOT NULL DEFAULT 'unpaid',
+    payment_provider TEXT,
+    payment_order_id TEXT,
+    payment_id TEXT,
+    paid_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     FOREIGN KEY(product_id) REFERENCES products(id),
     FOREIGN KEY(buyer_user_id) REFERENCES users(id),
     FOREIGN KEY(seller_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    channel TEXT NOT NULL,
+    destination TEXT NOT NULL,
+    code_hash TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -247,6 +267,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK(role IN ('admin','seller','customer')),
     name TEXT,
+    phone TEXT,
     created_at TEXT NOT NULL
 );
 
@@ -304,11 +325,30 @@ CREATE TABLE IF NOT EXISTS orders (
     note TEXT,
     status TEXT NOT NULL DEFAULT 'requested',
     amount REAL NOT NULL,
+    checkout_ref TEXT,
+    payment_status TEXT NOT NULL DEFAULT 'unpaid',
+    payment_provider TEXT,
+    payment_order_id TEXT,
+    payment_id TEXT,
+    paid_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     FOREIGN KEY(product_id) REFERENCES products(id),
     FOREIGN KEY(buyer_user_id) REFERENCES users(id),
     FOREIGN KEY(seller_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    channel TEXT NOT NULL,
+    destination TEXT NOT NULL,
+    code_hash TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -341,6 +381,58 @@ CREATE TABLE IF NOT EXISTS uploads (
 """
 
 
+COLUMN_MIGRATIONS = {
+    "users": [
+        ("phone", "TEXT"),
+    ],
+    "orders": [
+        ("checkout_ref", "TEXT"),
+        ("payment_status", "TEXT NOT NULL DEFAULT 'unpaid'"),
+        ("payment_provider", "TEXT"),
+        ("payment_order_id", "TEXT"),
+        ("payment_id", "TEXT"),
+        ("paid_at", "TEXT"),
+    ],
+}
+
+
+def _apply_column_migrations(conn):
+    """Add new columns to databases created by an older version."""
+    cur = conn.cursor()
+
+    if USING_POSTGRES:
+        for table, columns in COLUMN_MIGRATIONS.items():
+            for name, ddl in columns:
+                cur.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {name} {ddl}")
+    else:
+        for table, columns in COLUMN_MIGRATIONS.items():
+            cur.execute(f"PRAGMA table_info({table})")
+            existing = {row["name"] for row in cur.fetchall()}
+            for name, ddl in columns:
+                if name not in existing:
+                    cur.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+
+    for index_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone)",
+        "CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_orders_checkout_ref ON orders(checkout_ref)",
+    ):
+        cur.execute(index_sql)
+
+    # Existing sellers already supplied a phone during signup; copy it onto the
+    # user record so password recovery works for accounts created before this
+    # feature existed.
+    cur.execute(
+        """
+        UPDATE users SET phone = (
+            SELECT phone FROM seller_profiles WHERE seller_profiles.user_id = users.id
+        )
+        WHERE (phone IS NULL OR phone = '') AND role = 'seller'
+        """
+    )
+    conn.commit()
+
+
 def init_db():
     if USING_POSTGRES:
         conn = get_conn()
@@ -350,6 +442,7 @@ def init_db():
             if statement:
                 cur.execute(statement)
         conn.commit()
+        _apply_column_migrations(conn)
         conn.close()
         return
 
@@ -358,6 +451,7 @@ def init_db():
     cur = conn.cursor()
     cur.executescript(SQLITE_SCHEMA)
     conn.commit()
+    _apply_column_migrations(conn)
     conn.close()
 
 

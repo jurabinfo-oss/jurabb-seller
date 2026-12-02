@@ -118,7 +118,35 @@ function toggleCart() {
     if (overlay) overlay.classList.toggle('active');
 }
 
-async function checkout() {
+function currentUser() {
+    try {
+        return JSON.parse(localStorage.getItem('thriftloop_current_user') || 'null') || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function checkoutTotal() {
+    return cart.reduce((n, item) => n + Number(item.price || 0) * item.quantity, 0);
+}
+
+function renderCheckoutSummary() {
+    const summary = document.getElementById('checkoutSummary');
+    if (!summary) return;
+    summary.innerHTML = `
+        <h4>Order summary</h4>
+        ${cart.map(item => `
+            <div class="checkout-line">
+                <span>${escapeAttr(item.name)} × ${item.quantity}</span>
+                <strong>${money(Number(item.price || 0) * item.quantity)}</strong>
+            </div>`).join('')}
+        <div class="checkout-line checkout-total">
+            <span>Total to pay</span>
+            <strong>${money(checkoutTotal())}</strong>
+        </div>`;
+}
+
+function checkout() {
     if (!cart.length) {
         alert('Your bag is empty!');
         return;
@@ -129,33 +157,139 @@ async function checkout() {
         return;
     }
 
-    const address = prompt('Delivery address:');
-    if (!address) return;
-    const phone = prompt('Phone number for delivery:');
-    if (!phone) return;
-    const time = prompt('Preferred delivery time (optional):') || '';
+    const user = currentUser();
+    const phone = document.getElementById('checkoutPhone');
+    if (phone && !phone.value && user.phone) phone.value = user.phone;
+    renderCheckoutSummary();
+    toggleCart();
+    const modal = document.getElementById('checkoutModal');
+    if (modal) modal.classList.add('active');
+}
+
+function closeCheckoutModal() {
+    const modal = document.getElementById('checkoutModal');
+    if (modal) modal.classList.remove('active');
+}
+
+function loadRazorpayScript() {
+    return new Promise((resolve) => {
+        if (window.Razorpay) return resolve(true);
+        const existing = document.querySelector('script[src*="checkout.razorpay.com"]');
+        if (existing) {
+            existing.addEventListener('load', () => resolve(!!window.Razorpay));
+            existing.addEventListener('error', () => resolve(false));
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve(!!window.Razorpay);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+    });
+}
+
+function openRazorpayCheckout(payment, contactOverride) {
+    return new Promise(async (resolve, reject) => {
+        const loaded = await loadRazorpayScript();
+        if (!loaded) {
+            reject(new Error('Could not load the secure payment window. Please check your connection and try again.'));
+            return;
+        }
+        const user = currentUser();
+        const checkoutPhone = document.getElementById('checkoutPhone');
+        const rzp = new window.Razorpay({
+            key: payment.key_id,
+            amount: payment.amount,
+            currency: payment.currency || 'INR',
+            name: 'ThriftLoop',
+            description: 'Thrift order payment',
+            order_id: payment.order_id,
+            prefill: {
+                name: user.name || user.fullName || '',
+                email: user.email || '',
+                contact: contactOverride || (checkoutPhone ? checkoutPhone.value : '') || user.phone || ''
+            },
+            notes: { checkout_ref: payment.checkout_ref || '' },
+            theme: { color: '#b23a63' },
+            handler: function (response) {
+                resolve(response);
+            },
+            modal: {
+                ondismiss: function () {
+                    reject(new Error('Payment window closed before payment was completed.'));
+                }
+            }
+        });
+        rzp.on('payment.failed', function (response) {
+            reject(new Error((response.error && response.error.description) || 'Payment failed.'));
+        });
+        rzp.open();
+    });
+}
+
+async function submitCheckout(e) {
+    e.preventDefault();
+    if (!cart.length) {
+        alert('Your bag is empty!');
+        closeCheckoutModal();
+        return;
+    }
+    const address = document.getElementById('checkoutAddress').value.trim();
+    const phone = document.getElementById('checkoutPhone').value.trim();
+    const time = document.getElementById('checkoutTime').value;
+    const note = document.getElementById('checkoutNote').value.trim();
+    if (!address) { alert('Please enter your delivery address'); return; }
+    if (!phone) { alert('Please enter your mobile number'); return; }
+
+    const button = document.getElementById('checkoutSubmitBtn');
+    const oldLabel = button ? button.innerHTML : '';
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating order...';
+    }
 
     try {
-        for (const item of cart) {
-            for (let i = 0; i < item.quantity; i++) {
-                await ThriftLoopAPI.request('/api/orders', {
-                    method: 'POST',
-                    headers: ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
-                    body: JSON.stringify({
-                        product_id: item.id,
-                        buyer_delivery_address: address,
-                        buyer_phone: phone,
-                        preferred_delivery_time: time
-                    })
-                });
-            }
+        const data = await ThriftLoopAPI.request('/api/checkout/create', {
+            method: 'POST',
+            headers: ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+                items: cart.map(item => ({ product_id: item.id, quantity: item.quantity })),
+                buyer_delivery_address: address,
+                buyer_phone: phone,
+                preferred_delivery_time: time,
+                note: note
+            })
+        });
+
+        if (data.payment && data.payment.provider === 'razorpay') {
+            if (button) button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Waiting for payment...';
+            const result = await openRazorpayCheckout(data.payment);
+            await ThriftLoopAPI.request('/api/checkout/verify', {
+                method: 'POST',
+                headers: ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                    checkout_ref: data.checkout_ref,
+                    razorpay_order_id: result.razorpay_order_id,
+                    razorpay_payment_id: result.razorpay_payment_id,
+                    razorpay_signature: result.razorpay_signature
+                })
+            });
+            alert('Payment successful! Your order is confirmed. The seller will hand the parcel to ThriftLoop and we will deliver it to your address.');
+        } else {
+            alert('Order placed successfully! Payment is cash on delivery. The seller will hand the parcel to ThriftLoop and we will deliver it to your address.');
         }
-        alert('Order request sent. The seller will hand your item to ThriftLoop, and we will deliver it to your address.');
+
         cart = [];
         updateCart();
-        toggleCart();
-    } catch (e) {
-        alert('Could not place order: ' + (e.message || 'backend unavailable'));
+        closeCheckoutModal();
+        document.getElementById('checkoutForm').reset();
+    } catch (err) {
+        alert('Could not complete checkout: ' + (err.message || 'please try again'));
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = oldLabel || '<i class="fas fa-lock"></i> Pay &amp; Place Order';
+        }
     }
 }
 
@@ -237,8 +371,8 @@ function redirectAfterLogin(type) {
 async function handleLogin(e) {
     e.preventDefault();
     const type = document.getElementById('loginType').value;
-    const emailInput = e.target.querySelector('input[type="email"]');
-    const passwordInput = e.target.querySelector('input[type="password"]');
+    const emailInput = document.getElementById('loginEmail');
+    const passwordInput = document.getElementById('loginPassword');
     const email = emailInput ? emailInput.value.trim() : '';
     const password = passwordInput ? passwordInput.value : '';
 
@@ -266,20 +400,45 @@ async function handleLogin(e) {
     }
 }
 
-async function openCustomerSignup() {
-    const email = prompt('Enter your email to create buyer account:');
-    if (!email) return;
-    const password = prompt('Create a password:');
-    if (!password) return;
-    const name = prompt('Your name:') || email.split('@')[0];
+function openCustomerSignup() {
+    closeLoginModal();
+    const modal = document.getElementById('signupModal');
+    if (modal) modal.classList.add('active');
+    if (window.initPasswordToggles) window.initPasswordToggles(document.getElementById('signupModal'));
+}
+
+function closeSignupModal() {
+    const modal = document.getElementById('signupModal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function submitCustomerSignup(e) {
+    e.preventDefault();
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const phone = document.getElementById('signupPhone').value.trim();
+    const password = document.getElementById('signupPassword').value;
+
+    if (!name || !email || !phone || !password) {
+        alert('Please fill all fields.');
+        return;
+    }
+    if (password.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+    }
 
     try {
-        await ThriftLoopAPI.request('/api/auth/register-customer', {
+        const data = await ThriftLoopAPI.request('/api/auth/register-customer', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, name })
+            body: JSON.stringify({ email, password, name, phone })
         });
-        alert('Buyer account created! You can now login with the Login tab.');
+        storeApiSession(data);
+        localStorage.setItem('thriftloop_user_type', 'customer');
+        closeSignupModal();
+        alert('Buyer account created! You are now logged in.');
+        window.location.href = 'pages/customer/customer.html';
     } catch (err) {
         if (err.status) alert('Could not create account: ' + (err.message || 'email may already be used'));
         else alert('Backend unavailable. Please try again later.');
@@ -287,6 +446,8 @@ async function openCustomerSignup() {
 }
 
 document.addEventListener('click', (e) => {
-    const modal = document.getElementById('loginModal');
-    if (e.target === modal) closeLoginModal();
+    ['loginModal', 'signupModal', 'checkoutModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal && e.target === modal) modal.classList.remove('active');
+    });
 });

@@ -19,6 +19,31 @@ services:
         fromDatabase:
           name: thriftloop-db
           property: connectionString
+      # Password recovery (email OTP)
+      - key: THRIFTLOOP_SMTP_HOST
+        sync: false
+      - key: THRIFTLOOP_SMTP_PORT
+        value: "587"
+      - key: THRIFTLOOP_SMTP_USER
+        sync: false
+      - key: THRIFTLOOP_SMTP_PASSWORD
+        sync: false
+      - key: THRIFTLOOP_SMTP_FROM
+        sync: false
+      # Password recovery (SMS OTP)
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: FAST2SMS_API_KEY
+        sync: false
+      # Online payments
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
 
 databases:
   - name: thriftloop-db

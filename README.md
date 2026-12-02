@@ -67,8 +67,13 @@ python3 server.py
 - Production: set `DATABASE_URL` to a Postgres connection string. Accounts, orders,
   products and uploaded images are then stored in Postgres so they survive Render
   sleep/restarts (a Free Render web service has no persistent disk).
+- Password recovery: configure SMTP (`THRIFTLOOP_SMTP_*`) and/or Twilio
+  (`TWILIO_*`) or Fast2SMS (`FAST2SMS_API_KEY`) to deliver 6-digit reset codes.
+  `THRIFTLOOP_OTP_DEBUG=1` is for local testing only and must stay off in production.
+- Online payments: set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Without them,
+  checkout falls back to cash on delivery.
 
-See `backend/README.md` for the full API list.
+See `backend/README.md` for the full API list and environment variables.
 
 ### Frontend ↔ backend
 - `js/config.js` sets `window.THRIFTLOOP_API_BASE`.
