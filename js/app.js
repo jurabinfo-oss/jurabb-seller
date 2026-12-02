@@ -263,7 +263,21 @@ async function submitCheckout(e) {
 
         if (data.payment && data.payment.provider === 'razorpay') {
             if (button) button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Waiting for payment...';
-            const result = await openRazorpayCheckout(data.payment);
+            let result;
+            try {
+                result = await openRazorpayCheckout(data.payment);
+            } catch (paymentError) {
+                // The customer closed the payment window or payment failed. Release
+                // the reserved item so it is not stuck as sold.
+                try {
+                    await ThriftLoopAPI.request('/api/checkout/cancel', {
+                        method: 'POST',
+                        headers: ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                        body: JSON.stringify({ checkout_ref: data.checkout_ref })
+                    });
+                } catch (cancelError) { /* best effort */ }
+                throw paymentError;
+            }
             await ThriftLoopAPI.request('/api/checkout/verify', {
                 method: 'POST',
                 headers: ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),

@@ -1028,6 +1028,42 @@ class Handler(BaseHTTPRequestHandler):
                 "payment": payment,
             })
 
+        if path == "/api/checkout/cancel":
+            user = require_role(self, ["customer"])
+            if not user:
+                return
+            data = read_json(self)
+            checkout_ref = (data.get("checkout_ref") or "").strip()
+            if not checkout_ref:
+                return json_response(self, 400, {"error": "checkout_ref required"})
+
+            conn = get_conn()
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT * FROM orders WHERE checkout_ref = ? AND buyer_user_id = ? ORDER BY id",
+                (checkout_ref, user["id"]),
+            )
+            rows = [dict(row) for row in cur.fetchall()]
+            if not rows:
+                conn.close()
+                return json_response(self, 404, {"error": "Order not found"})
+            if any(row["payment_status"] == "paid" for row in rows):
+                conn.close()
+                return json_response(self, 400, {"error": "A paid order cannot be cancelled this way"})
+
+            for row in rows:
+                cur.execute(
+                    "UPDATE orders SET status='cancelled', payment_status='cancelled', updated_at=? WHERE id=?",
+                    (now_iso(), row["id"]),
+                )
+                cur.execute(
+                    "UPDATE products SET status='active' WHERE id=? AND status='sold'",
+                    (row["product_id"],),
+                )
+            conn.commit()
+            conn.close()
+            return json_response(self, 200, {"ok": True})
+
         if path == "/api/checkout/verify":
             user = require_role(self, ["customer"])
             if not user:
