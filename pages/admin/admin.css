@@ -230,15 +230,15 @@ input:checked + .slider:before {
 
 /* Seller invites */
 .invite-info-box {
-    background: rgba(255, 110, 199, 0.08);
-    border: 1px solid rgba(255, 110, 199, 0.25);
+    background: rgba(37, 99, 235, 0.06);
+    border: 1px solid rgba(37, 99, 235, 0.2);
     border-radius: 12px;
     padding: 1rem 1.2rem;
     margin-bottom: 1.2rem;
     color: var(--text-light);
 }
 .invite-info-box p { margin: 0; display: flex; gap: 0.6rem; align-items: flex-start; }
-.invite-info-box i { color: var(--baby-pink, #ffbde6); margin-top: 0.15rem; }
+.invite-info-box i { color: var(--pink-berry); margin-top: 0.15rem; }
 
 /* Empty states / loading notes */
 .empty-note {

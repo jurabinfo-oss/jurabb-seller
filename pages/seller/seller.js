@@ -4,7 +4,7 @@ let sellerProfile = null;
 let sellerOrders = [];
 let sellerProducts = [];
 
-const apiBase = () => (window.ThriftLoopAPI && window.ThriftLoopAPI.base) || '';
+const apiBase = () => (window.JubarAPI && window.JubarAPI.base) || '';
 
 function esc(value) {
     return String(value == null ? '' : value)
@@ -40,8 +40,8 @@ function requireSellerSession() {
 }
 
 async function apiGet(path) {
-    if (!window.ThriftLoopAPI) throw new Error('API unavailable');
-    return window.ThriftLoopAPI.request(path, { headers: window.ThriftLoopAPI.authHeaders() });
+    if (!window.JubarAPI) throw new Error('API unavailable');
+    return window.JubarAPI.request(path, { headers: window.JubarAPI.authHeaders() });
 }
 
 function showSection(sectionName) {
@@ -122,9 +122,9 @@ async function loadProducts() {
 
 async function setProductStatus(id, status) {
     try {
-        await window.ThriftLoopAPI.request('/api/seller/products/' + id + '/status', {
+        await window.JubarAPI.request('/api/seller/products/' + id + '/status', {
             method: 'POST',
-            headers: window.ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            headers: window.JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ status })
         });
         loadProducts();
@@ -221,9 +221,9 @@ async function loadRating() {
 
 async function updateOrderStatus(orderId, status) {
     try {
-        await window.ThriftLoopAPI.request('/api/orders/' + orderId + '/status', {
+        await window.JubarAPI.request('/api/orders/' + orderId + '/status', {
             method: 'POST',
-            headers: window.ThriftLoopAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            headers: window.JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ status })
         });
         loadOrders();
@@ -260,7 +260,7 @@ async function addProduct(e) {
     const image = document.getElementById('productImage').files[0];
     if (image) fd.append('image', image);
     try {
-        const res = await fetch(window.ThriftLoopAPI.base + '/api/seller/products', {
+        const res = await fetch(window.JubarAPI.base + '/api/seller/products', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('thriftloop_token') || '') },
             body: fd
@@ -277,3 +277,14 @@ async function addProduct(e) {
 }
 
 document.addEventListener('DOMContentLoaded', loadSellerData);
+
+
+function toggleSidebar(force) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+    const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    if (overlay) overlay.classList.toggle('active', open);
+}
+window.toggleSidebar = toggleSidebar;

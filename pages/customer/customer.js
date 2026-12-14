@@ -34,8 +34,8 @@ function showSection(sectionName) {
 }
 
 async function apiGet(path) {
-    if (!window.ThriftLoopAPI) throw new Error('API unavailable');
-    return window.ThriftLoopAPI.request(path, { headers: window.ThriftLoopAPI.authHeaders() });
+    if (!window.JubarAPI) throw new Error('API unavailable');
+    return window.JubarAPI.request(path, { headers: window.JubarAPI.authHeaders() });
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         <div class="order-tracking">
                             <p><strong>Delivery to:</strong> ${esc(o.buyer_delivery_address)}</p>
                             <p><strong>Preferred time:</strong> ${esc(o.preferred_delivery_time || 'Any')}</p>
-                            <p><strong>Seller:</strong> ${esc(o.seller_code || 'ThriftLoop Seller')}</p>
+                            <p><strong>Seller:</strong> ${esc(o.seller_code || 'Jubar Seller')}</p>
                         </div>
                     </div>
                 </div>`).join('')
@@ -92,3 +92,14 @@ document.addEventListener('DOMContentLoaded', async function () {
         list.innerHTML = '<p class="empty-note">Could not load orders. Please try again later.</p>';
     }
 });
+
+
+function toggleSidebar(force) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+    const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    if (overlay) overlay.classList.toggle('active', open);
+}
+window.toggleSidebar = toggleSidebar;

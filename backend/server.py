@@ -264,15 +264,15 @@ def send_email_otp(destination, code):
     use_ssl = os.environ.get("THRIFTLOOP_SMTP_SSL", "").strip().lower() in {"1", "true", "yes", "on"} or port == 465
 
     message = EmailMessage()
-    message["Subject"] = "Your ThriftLoop password reset code"
+    message["Subject"] = "Your Jubar password reset code"
     message["From"] = from_addr
     message["To"] = destination
     message.set_content(
         "Hello,\n\n"
-        f"Your ThriftLoop verification code is: {code}\n\n"
+        f"Your Jubar verification code is: {code}\n\n"
         f"This code expires in {OTP_TTL_MINUTES} minutes. "
         "If you did not request a password reset, you can ignore this email.\n\n"
-        "— ThriftLoop"
+        "— Jubar"
     )
 
     try:
@@ -309,7 +309,7 @@ def send_sms_otp(destination, code):
         payload = urlencode({
             "To": to_number,
             "From": from_number,
-            "Body": f"Your ThriftLoop password reset code is {code}. It expires in {OTP_TTL_MINUTES} minutes.",
+            "Body": f"Your Jubar password reset code is {code}. It expires in {OTP_TTL_MINUTES} minutes.",
         }).encode("utf-8")
         request = Request(url, data=payload, method="POST")
         request.add_header(
@@ -418,7 +418,7 @@ def verify_razorpay_signature(order_id, payment_id, signature):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ThriftLoopBackend/0.1"
+    server_version = "JubarBackend/0.1"
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args))
@@ -751,7 +751,7 @@ class Handler(BaseHTTPRequestHandler):
                 provider = "Email" if channel == "email" else "SMS"
                 return json_response(self, 503, {
                     "error": f"{provider} delivery for password recovery is not configured yet. "
-                             "Please contact ThriftLoop support."
+                             "Please contact Jubar support."
                 })
 
             code = f"{secrets.randbelow(1000000):06d}"
@@ -1297,7 +1297,7 @@ def run(host="0.0.0.0", port=3001):
     init_db()
     ensure_admin_user()
     httpd = ThreadingHTTPServer((host, port), Handler)
-    print(f"ThriftLoop backend running on http://{host}:{port}")
+    print(f"Jubar backend running on http://{host}:{port}")
     print(f"Admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
     httpd.serve_forever()
 

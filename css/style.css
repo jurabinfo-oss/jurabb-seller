@@ -7,20 +7,20 @@
 }
 
 :root {
-    /* ---- Brand palette: 2 pinks + white + ink ---- */
-    --pink-blush: #f0c4d2;     /* soft dusty pink */
-    --pink-berry: #b23a63;     /* deep berry pink */
-    --pink-berry-dark: #8e2c4e;
+    /* ---- Brand palette: white + blue minimal ---- */
+    --pink-blush: #dbeafe;     /* soft blue tint (legacy name kept) */
+    --pink-berry: #2563eb;     /* primary blue */
+    --pink-berry-dark: #1d4ed8;
     --cream: #ffffff;          /* clean white */
-    --ink: #221c20;            /* soft black text */
-    --ink-deep: #faf7f8;       /* light page tint */
+    --ink: #1e293b;            /* slate text */
+    --ink-deep: #f7faff;       /* light page tint */
     --surface: #ffffff;        /* cards */
-    --surface-raised: #fdfbfc;
-    --surface-soft: #fbf5f7;   /* blush tint */
-    --muted: #75666d;
-    --line: #ebdfe3;
-    --shadow: rgba(34, 28, 32, 0.07);
-    --shadow-strong: rgba(34, 28, 32, 0.12);
+    --surface-raised: #fbfdff;
+    --surface-soft: #f1f6ff;   /* blue tint */
+    --muted: #64748b;
+    --line: #dbe6f5;
+    --shadow: rgba(30, 41, 59, 0.07);
+    --shadow-strong: rgba(30, 41, 59, 0.12);
 
     /* ---- Legacy aliases (keep existing styles working) ---- */
     --primary-pink: var(--pink-berry);
@@ -39,10 +39,10 @@
     --border-pink: var(--pink-berry);
     --light-pink: var(--pink-blush);
     --dark-pink: var(--pink-berry);
-    --success: #3f7a52;
-    --warning: #96652b;
-    --danger: #b24343;
-    --info: #4e6f96;
+    --success: #2f855a;
+    --warning: #b7791f;
+    --danger: #dc2626;
+    --info: #2563eb;
 
     color-scheme: light;
     accent-color: var(--pink-berry);
@@ -50,9 +50,7 @@
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: radial-gradient(ellipse at top, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at bottom, rgba(255, 110, 199, 0.1) 0%, transparent 50%),
-                var(--darker-bg);
+    background: linear-gradient(180deg, #f7faff 0%, #ffffff 40%, #f8fbff 100%);
     color: var(--text-light);
     line-height: 1.6;
     overflow-x: hidden;
@@ -83,11 +81,11 @@ button:focus-visible {
     position: fixed;
     top: 0;
     width: 100%;
-    background: rgba(15, 6, 20, 0.98);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     z-index: 1000;
-    border-bottom: 1px solid rgba(255, 110, 199, 0.2);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .navbar {
@@ -105,11 +103,15 @@ button:focus-visible {
 }
 
 .nav-logo h2 {
-    color: var(--baby-pink);
+    color: var(--pink-berry);
     font-size: 1.8rem;
     font-weight: 700;
     letter-spacing: -0.02em;
 }
+.brand-logo { display:flex; align-items:center; gap:0.55rem; }
+.brand-mark { display:inline-flex; align-items:center; justify-content:center; animation: jubarFloat 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(37,99,235,0.25)); }
+.brand-mark svg { display:block; }
+@keyframes jubarFloat { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-2px) rotate(-6deg);} }
 
 .nav-logo i {
     color: var(--shocking-pink);
@@ -368,7 +370,7 @@ button:focus-visible {
     padding: 80px 0;
     background: var(--ink-deep);
     border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid rgba(255, 110, 199, 0.2);
+    border-bottom: 1px solid rgba(37, 99, 235, 0.15);
 }
 
 .section-title {

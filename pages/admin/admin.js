@@ -1,6 +1,6 @@
 // Admin Dashboard JavaScript — real backend data only (no demo fallbacks)
 
-const ADMIN_API = () => (window.ThriftLoopAPI || null);
+const ADMIN_API = () => (window.JubarAPI || null);
 
 function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -294,3 +294,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     renderOverview();
     renderSellerInvites();
 });
+
+
+function toggleSidebar(force) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+    const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    if (overlay) overlay.classList.toggle('active', open);
+}
+window.toggleSidebar = toggleSidebar;

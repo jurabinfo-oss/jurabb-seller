@@ -1,4 +1,4 @@
-// ThriftLoop API config/helper (for backend integration)
+// Jubar API config/helper (for backend integration)
 // Set window.THRIFTLOOP_API_BASE before loading, or edit default below.
 (function () {
   const DEFAULT_BASE = 'http://localhost:3001';
@@ -33,7 +33,7 @@
     return data;
   }
 
-  window.ThriftLoopAPI = {
+  window.JubarAPI = {
     base: API_BASE,
     getToken, setToken, authHeaders, request,
     url(path) { return API_BASE + path; }
