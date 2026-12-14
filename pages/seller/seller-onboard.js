@@ -4,7 +4,7 @@ let sellerInviteToken = null;
 
 async function validateInvite(token) {
     try {
-        const data = await JubarAPI.request('/api/invites/validate?token=' + encodeURIComponent(token));
+        const data = await JurabAPI.request('/api/invites/validate?token=' + encodeURIComponent(token));
         return !!data.valid;
     } catch (e) {
         return false;
@@ -80,7 +80,7 @@ function previewPfp(event) {
 
 function normalizeSellerUserFromApi(apiUser) {
     const sp = apiUser.seller_profile || {};
-    const apiBase = (window.JubarAPI && window.JubarAPI.base) || '';
+    const apiBase = (window.JurabAPI && window.JurabAPI.base) || '';
     const photo = sp.photo_path ? (sp.photo_path.startsWith('http') ? sp.photo_path : apiBase + sp.photo_path) : null;
     return {
         id: sp.seller_code || ('SELL-' + apiUser.id),
@@ -123,7 +123,7 @@ async function completeSignup() {
     fd.append('photo', file);
 
     try {
-        const res = await fetch(JubarAPI.base + '/api/seller/signup', { method: 'POST', body: fd });
+        const res = await fetch(JurabAPI.base + '/api/seller/signup', { method: 'POST', body: fd });
         let data = {};
         try { data = await res.json(); } catch (e) { /* ignore */ }
         if (!res.ok) {
@@ -134,7 +134,7 @@ async function completeSignup() {
         localStorage.setItem('thriftloop_token', data.token);
         localStorage.setItem('thriftloop_current_user', JSON.stringify(normalizeSellerUserFromApi(data.user)));
         localStorage.setItem('thriftloop_user_type', 'seller');
-        alert('Seller account created successfully!\nYou will hand over orders at your nearby handover address. Jubar will deliver to customers.\nRedirecting to Seller Dashboard...');
+        alert('Seller account created successfully!\nYou will hand over orders at your nearby handover address. Jurab will deliver to customers.\nRedirecting to Seller Dashboard...');
         window.location.href = 'seller.html';
     } catch (e) {
         alert('Could not reach the backend. Please try again once it is reachable.');

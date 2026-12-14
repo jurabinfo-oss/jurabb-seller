@@ -1,4 +1,4 @@
-// Jubar frontend configuration
+// Jurab frontend configuration
 // Production backend (Render):
 window.THRIFTLOOP_API_BASE = window.THRIFTLOOP_API_BASE || "https://jurabb-seller.onrender.com";
 

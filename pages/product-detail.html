@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Product Details - Jubar</title>
+    <title>Product Details - Jurab</title>
     <link rel="stylesheet" href="../css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -53,7 +53,7 @@
         <nav class="navbar">
             <div class="nav-container">
                 <div class="nav-logo">
-                    <h2 class="brand-logo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jgx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="16" cy="16" r="13" stroke="url(#jgx1)" stroke-width="2.5"/><path d="M19 9v10.5a3.5 3.5 0 1 1-3.5-3.5" stroke="url(#jgx2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Jubar</h2>
+                    <h2 class="brand-logo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jgx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="16" cy="16" r="13" stroke="url(#jgx1)" stroke-width="2.5"/><path d="M19 9v10.5a3.5 3.5 0 1 1-3.5-3.5" stroke="url(#jgx2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Jurab</h2>
                 </div>
                 <ul class="nav-menu">
                     <li class="nav-item"><a href="../index.html" class="nav-link">Home</a></li>
@@ -128,7 +128,7 @@
                     </button>
                 </div>
                 <div class="stock-info" style="text-align:left;">
-                    <i class="fas fa-truck"></i> <strong>How delivery works:</strong> Seller hands over the parcel to Jubar at their nearby handover point. We receive the packet and deliver it to your address.
+                    <i class="fas fa-truck"></i> <strong>How delivery works:</strong> Seller hands over the parcel to Jurab at their nearby handover point. We receive the packet and deliver it to your address.
                 </div>
             </div>
         </div>
@@ -175,7 +175,7 @@
                 <div class="form-group">
                     <label>Your Delivery Address <span style="color:#2563eb">*</span></label>
                     <textarea id="deliveryAddress" rows="3" placeholder="Enter your full delivery address (house/flat, area, city, pincode)"></textarea>
-                    <small style="color:var(--text-gray);">Jubar will receive the packet from the seller and deliver it to this address.</small>
+                    <small style="color:var(--text-gray);">Jurab will receive the packet from the seller and deliver it to this address.</small>
                 </div>
                 <div class="form-group">
                     <label>Preferred Delivery Time</label>
@@ -193,7 +193,7 @@
                     <label>Notes (optional)</label>
                     <textarea id="buyerNote" rows="2" placeholder="Any delivery instructions..."></textarea>
                 </div>
-                <p style="color:var(--text-gray); font-size:0.9rem;"><i class="fas fa-lock"></i> Secure payment is handled by Razorpay. If online payment is not enabled yet, your order is placed as cash on delivery. The seller hands the parcel to Jubar and we deliver it to you.</p>
+                <p style="color:var(--text-gray); font-size:0.9rem;"><i class="fas fa-lock"></i> Secure payment is handled by Razorpay. If online payment is not enabled yet, your order is placed as cash on delivery. The seller hands the parcel to Jurab and we deliver it to you.</p>
                 <button class="btn btn-primary btn-large" id="confirmPurchaseBtn" onclick="confirmPurchase()">
                     <i class="fas fa-lock"></i> Pay &amp; Place Order
                 </button>
@@ -208,7 +208,7 @@
     <script>
         let currentProduct = null;
 
-        const apiBase = () => (window.JubarAPI && window.JubarAPI.base) || '';
+        const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
         const NO_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#f3e6ec"/><text x="50%" y="50%" fill="#b23a63" font-family="sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>').replace(/'/g, '%27');
 
         function esc(value) {
@@ -230,7 +230,7 @@
             const id = localStorage.getItem('thriftloop_view_product_id');
             if (!id) { window.location.href = '../index.html'; return; }
             try {
-                const data = await JubarAPI.request('/api/products/' + encodeURIComponent(id));
+                const data = await JurabAPI.request('/api/products/' + encodeURIComponent(id));
                 currentProduct = data.product;
                 renderProduct();
                 loadReviews();
@@ -250,12 +250,12 @@
             setText('detailCategory', p.category);
             setText('detailTitle', p.name);
             setText('detailPrice', Number(p.price || 0).toLocaleString('en-IN'));
-            setText('sellerUsername', (p.seller && p.seller.seller_code) || 'Jubar Seller');
+            setText('sellerUsername', (p.seller && p.seller.seller_code) || 'Jurab Seller');
             setText('sellerVerification', 'Seller identity protected');
             setText('sellerBadge', 'ID Protected');
             setText('sellerAvatar', ((p.seller && p.seller.seller_code) || 'T').slice(0, 1));
             setText('detailCondition', p.condition || 'Not specified');
-            setText('detailDelivery', 'Jubar delivery');
+            setText('detailDelivery', 'Jurab delivery');
             setText('sellerId', (p.seller && p.seller.seller_code) || '-');
             setText('detailCat', p.category);
         }
@@ -264,7 +264,7 @@
             const list = document.getElementById('reviewList');
             if (!currentProduct) return;
             try {
-                const data = await JubarAPI.request('/api/sellers/' + currentProduct.seller_user_id + '/reviews');
+                const data = await JurabAPI.request('/api/sellers/' + currentProduct.seller_user_id + '/reviews');
                 const reviews = data.reviews || [];
                 list.innerHTML = reviews.length
                     ? reviews.map(r => `
@@ -285,7 +285,7 @@
             const text = document.getElementById('reviewText').value.trim();
             if (!text) { alert('Please write a review'); return; }
             try {
-                await JubarAPI.request('/api/sellers/' + currentProduct.seller_user_id + '/reviews', {
+                await JurabAPI.request('/api/sellers/' + currentProduct.seller_user_id + '/reviews', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ rating, text })
@@ -302,7 +302,7 @@
             const grid = document.getElementById('moreFromSeller');
             if (!currentProduct || !grid) return;
             try {
-                const data = await JubarAPI.request('/api/products');
+                const data = await JurabAPI.request('/api/products');
                 const more = (data.products || []).filter(p => p.seller_user_id === currentProduct.seller_user_id && p.id !== currentProduct.id).slice(0, 4);
                 grid.innerHTML = more.length
                     ? more.map(p => `
@@ -359,9 +359,9 @@
             }
 
             try {
-                const data = await JubarAPI.request('/api/checkout/create', {
+                const data = await JurabAPI.request('/api/checkout/create', {
                     method: 'POST',
-                    headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                    headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({
                         items: [{ product_id: currentProduct.id, quantity: 1 }],
                         buyer_delivery_address: address,
@@ -380,17 +380,17 @@
                         // The customer closed the payment window or payment failed. Release
                         // the reserved item so it is not stuck as sold.
                         try {
-                            await JubarAPI.request('/api/checkout/cancel', {
+                            await JurabAPI.request('/api/checkout/cancel', {
                                 method: 'POST',
-                                headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                                headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
                                 body: JSON.stringify({ checkout_ref: data.checkout_ref })
                             });
                         } catch (cancelError) { /* best effort */ }
                         throw paymentError;
                     }
-                    await JubarAPI.request('/api/checkout/verify', {
+                    await JurabAPI.request('/api/checkout/verify', {
                         method: 'POST',
-                        headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                        headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify({
                             checkout_ref: data.checkout_ref,
                             razorpay_order_id: result.razorpay_order_id,
@@ -398,9 +398,9 @@
                             razorpay_signature: result.razorpay_signature
                         })
                     });
-                    alert('Payment successful! Your order is confirmed. The seller will hand the parcel to Jubar, and we will deliver it to your address.');
+                    alert('Payment successful! Your order is confirmed. The seller will hand the parcel to Jurab, and we will deliver it to your address.');
                 } else {
-                    alert('Order placed successfully! Payment is cash on delivery. The seller will hand the parcel to Jubar, and we will deliver it to your address.');
+                    alert('Order placed successfully! Payment is cash on delivery. The seller will hand the parcel to Jurab, and we will deliver it to your address.');
                 }
                 closeBuyModal();
             } catch (e) {

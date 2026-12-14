@@ -109,9 +109,9 @@ button:focus-visible {
     letter-spacing: -0.02em;
 }
 .brand-logo { display:flex; align-items:center; gap:0.55rem; }
-.brand-mark { display:inline-flex; align-items:center; justify-content:center; animation: jubarFloat 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(37,99,235,0.25)); }
+.brand-mark { display:inline-flex; align-items:center; justify-content:center; animation: jurabFloat 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(37,99,235,0.25)); }
 .brand-mark svg { display:block; }
-@keyframes jubarFloat { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-2px) rotate(-6deg);} }
+@keyframes jurabFloat { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-2px) rotate(-6deg);} }
 
 .nav-logo i {
     color: var(--shocking-pink);
@@ -992,4 +992,42 @@ button:focus-visible {
     font-size: 1rem;
     padding: 2rem 1rem;
     text-align: center;
+}
+
+/* Animated socks in hero */
+.hero-image { position: relative; }
+.hero-socks {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 0.6rem 0.6rem 0.2rem;
+    box-shadow: 0 10px 24px rgba(37,99,235,0.12);
+    backdrop-filter: blur(6px);
+    text-align: center;
+}
+.hero-socks-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--pink-berry);
+    margin-top: -2px;
+    letter-spacing: 0.02em;
+}
+.sock-a { animation: sockBob 2.4s ease-in-out infinite; transform-origin: center; }
+.sock-b { animation: sockBob 2.4s ease-in-out 0.4s infinite; transform-origin: center; }
+.sock-sparkle { animation: sparklePulse 1.8s ease-in-out infinite; transform-origin: center; }
+@keyframes sockBob {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-4px) rotate(-2deg); }
+    75% { transform: translateY(2px) rotate(2deg); }
+}
+@keyframes sparklePulse {
+    0%,100% { opacity: 0.5; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+@media (max-width: 768px) {
+    .hero-socks { right: 0; bottom: -20px; transform: scale(0.8); transform-origin: bottom right; }
 }

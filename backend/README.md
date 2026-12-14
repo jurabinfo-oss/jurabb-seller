@@ -1,6 +1,6 @@
-# Jubar Backend (MVP)
+# Jurab Backend (MVP)
 
-Python backend for Jubar. Uses SQLite locally and PostgreSQL in production.
+Python backend for Jurab. Uses SQLite locally and PostgreSQL in production.
 
 ## Requirements
 - Python 3.10+
@@ -71,7 +71,7 @@ clear "not configured" message instead of exposing a code.
 - `GET /api/products` (public active products, seller info anonymized)
 - `GET /api/products/:id`
 
-### Orders (fulfillment: seller hands over to Jubar, Jubar delivers to customer)
+### Orders (fulfillment: seller hands over to Jurab, Jurab delivers to customer)
 - `POST /api/checkout/create` (customer Bearer token)
   `{ items: [{ product_id, quantity }], buyer_delivery_address, buyer_phone, preferred_delivery_time?, note? }`
   - creates one or more orders under a shared `checkout_ref`

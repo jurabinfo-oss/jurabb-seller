@@ -1,4 +1,4 @@
-# Jubar - Thrift Store E-Commerce Website
+# Jurab - Thrift Store E-Commerce Website
 
 A modern, professional UI/UX thrift store website for selling pre-loved kurtis and ladies' socks with three distinct dashboards.
 

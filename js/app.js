@@ -1,4 +1,4 @@
-// Jubar storefront — real backend data only (no generated/demo products)
+// Jurab storefront — real backend data only (no generated/demo products)
 
 const NO_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#f3e6ec"/><text x="50%" y="50%" fill="#b23a63" font-family="sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>'
@@ -8,7 +8,7 @@ let products = [];
 let cart = [];
 let currentFilter = 'all';
 
-const apiBase = () => (window.JubarAPI && window.JubarAPI.base) || '';
+const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
 
 function imageUrl(path) {
     if (!path) return NO_IMAGE;
@@ -33,7 +33,7 @@ async function loadProducts() {
     const grid = document.getElementById('productsGrid');
     if (grid) grid.innerHTML = '<p class="empty-products">Loading listings...</p>';
     try {
-        const data = await JubarAPI.request('/api/products');
+        const data = await JurabAPI.request('/api/products');
         products = data.products || [];
         if (grid) displayProducts();
     } catch (e) {
@@ -58,7 +58,7 @@ function displayProducts() {
             <div class="product-info">
                 <span class="product-category">${escapeAttr(product.category)}</span>
                 <h3 class="product-name">${escapeAttr(product.name)}</h3>
-                <p class="product-seller"><i class="fas fa-user"></i> ${escapeAttr((product.seller && product.seller.seller_code) || 'Jubar Seller')}</p>
+                <p class="product-seller"><i class="fas fa-user"></i> ${escapeAttr((product.seller && product.seller.seller_code) || 'Jurab Seller')}</p>
                 <p class="product-price">${money(product.price)}</p>
                 <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${product.id})">
                     <i class="fas fa-shopping-bag"></i> Add to Bag
@@ -201,7 +201,7 @@ function openRazorpayCheckout(payment, contactOverride) {
             key: payment.key_id,
             amount: payment.amount,
             currency: payment.currency || 'INR',
-            name: 'Jubar',
+            name: 'Jurab',
             description: 'Thrift order payment',
             order_id: payment.order_id,
             prefill: {
@@ -249,9 +249,9 @@ async function submitCheckout(e) {
     }
 
     try {
-        const data = await JubarAPI.request('/api/checkout/create', {
+        const data = await JurabAPI.request('/api/checkout/create', {
             method: 'POST',
-            headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
                 items: cart.map(item => ({ product_id: item.id, quantity: item.quantity })),
                 buyer_delivery_address: address,
@@ -270,17 +270,17 @@ async function submitCheckout(e) {
                 // The customer closed the payment window or payment failed. Release
                 // the reserved item so it is not stuck as sold.
                 try {
-                    await JubarAPI.request('/api/checkout/cancel', {
+                    await JurabAPI.request('/api/checkout/cancel', {
                         method: 'POST',
-                        headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                        headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify({ checkout_ref: data.checkout_ref })
                     });
                 } catch (cancelError) { /* best effort */ }
                 throw paymentError;
             }
-            await JubarAPI.request('/api/checkout/verify', {
+            await JurabAPI.request('/api/checkout/verify', {
                 method: 'POST',
-                headers: JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+                headers: JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     checkout_ref: data.checkout_ref,
                     razorpay_order_id: result.razorpay_order_id,
@@ -288,9 +288,9 @@ async function submitCheckout(e) {
                     razorpay_signature: result.razorpay_signature
                 })
             });
-            alert('Payment successful! Your order is confirmed. The seller will hand the parcel to Jubar and we will deliver it to your address.');
+            alert('Payment successful! Your order is confirmed. The seller will hand the parcel to Jurab and we will deliver it to your address.');
         } else {
-            alert('Order placed successfully! Payment is cash on delivery. The seller will hand the parcel to Jubar and we will deliver it to your address.');
+            alert('Order placed successfully! Payment is cash on delivery. The seller will hand the parcel to Jurab and we will deliver it to your address.');
         }
 
         cart = [];
@@ -390,13 +390,13 @@ async function handleLogin(e) {
     const email = emailInput ? emailInput.value.trim() : '';
     const password = passwordInput ? passwordInput.value : '';
 
-    if (!window.JubarAPI) {
+    if (!window.JurabAPI) {
         alert('Backend connection is not configured. Please try again later.');
         return;
     }
 
     try {
-        const data = await JubarAPI.request('/api/auth/login', {
+        const data = await JurabAPI.request('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password, role: type })
@@ -443,7 +443,7 @@ async function submitCustomerSignup(e) {
     }
 
     try {
-        const data = await JubarAPI.request('/api/auth/register-customer', {
+        const data = await JurabAPI.request('/api/auth/register-customer', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password, name, phone })

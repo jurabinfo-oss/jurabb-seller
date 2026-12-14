@@ -34,8 +34,8 @@ function showSection(sectionName) {
 }
 
 async function apiGet(path) {
-    if (!window.JubarAPI) throw new Error('API unavailable');
-    return window.JubarAPI.request(path, { headers: window.JubarAPI.authHeaders() });
+    if (!window.JurabAPI) throw new Error('API unavailable');
+    return window.JurabAPI.request(path, { headers: window.JurabAPI.authHeaders() });
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         <div class="order-tracking">
                             <p><strong>Delivery to:</strong> ${esc(o.buyer_delivery_address)}</p>
                             <p><strong>Preferred time:</strong> ${esc(o.preferred_delivery_time || 'Any')}</p>
-                            <p><strong>Seller:</strong> ${esc(o.seller_code || 'Jubar Seller')}</p>
+                            <p><strong>Seller:</strong> ${esc(o.seller_code || 'Jurab Seller')}</p>
                         </div>
                     </div>
                 </div>`).join('')

@@ -4,7 +4,7 @@ let sellerProfile = null;
 let sellerOrders = [];
 let sellerProducts = [];
 
-const apiBase = () => (window.JubarAPI && window.JubarAPI.base) || '';
+const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
 
 function esc(value) {
     return String(value == null ? '' : value)
@@ -40,8 +40,8 @@ function requireSellerSession() {
 }
 
 async function apiGet(path) {
-    if (!window.JubarAPI) throw new Error('API unavailable');
-    return window.JubarAPI.request(path, { headers: window.JubarAPI.authHeaders() });
+    if (!window.JurabAPI) throw new Error('API unavailable');
+    return window.JurabAPI.request(path, { headers: window.JurabAPI.authHeaders() });
 }
 
 function showSection(sectionName) {
@@ -122,9 +122,9 @@ async function loadProducts() {
 
 async function setProductStatus(id, status) {
     try {
-        await window.JubarAPI.request('/api/seller/products/' + id + '/status', {
+        await window.JurabAPI.request('/api/seller/products/' + id + '/status', {
             method: 'POST',
-            headers: window.JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            headers: window.JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ status })
         });
         loadProducts();
@@ -221,9 +221,9 @@ async function loadRating() {
 
 async function updateOrderStatus(orderId, status) {
     try {
-        await window.JubarAPI.request('/api/orders/' + orderId + '/status', {
+        await window.JurabAPI.request('/api/orders/' + orderId + '/status', {
             method: 'POST',
-            headers: window.JubarAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            headers: window.JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ status })
         });
         loadOrders();
@@ -260,7 +260,7 @@ async function addProduct(e) {
     const image = document.getElementById('productImage').files[0];
     if (image) fd.append('image', image);
     try {
-        const res = await fetch(window.JubarAPI.base + '/api/seller/products', {
+        const res = await fetch(window.JurabAPI.base + '/api/seller/products', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('thriftloop_token') || '') },
             body: fd

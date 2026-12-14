@@ -1,6 +1,6 @@
 // Admin Dashboard JavaScript — real backend data only (no demo fallbacks)
 
-const ADMIN_API = () => (window.JubarAPI || null);
+const ADMIN_API = () => (window.JurabAPI || null);
 
 function escapeHtml(value) {
     return String(value == null ? '' : value)
