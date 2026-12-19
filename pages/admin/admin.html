@@ -205,6 +205,19 @@
             <!-- Products Section -->
             <section id="products" class="content-section">
                 <div class="section-header"><h2>All Products</h2></div>
+
+                <div class="table-container" style="margin-bottom:1.5rem;">
+                    <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-color, #2D2629); display:flex; justify-content:space-between; gap:1rem; align-items:center; flex-wrap:wrap;">
+                        <div>
+                            <h3 style="margin:0; font-size:1rem;">Catalog Categories</h3>
+                            <p style="margin:0.35rem 0 0; color:#9C9296; font-size:0.85rem;">Socks-first launch. Toggle categories on/off for the storefront.</p>
+                        </div>
+                        <button class="btn-primary" id="saveCategorySettingsBtn" onclick="saveCategorySettings()" style="padding:0.7rem 1rem; border-radius:10px; border:none; cursor:pointer;">Save Category Settings</button>
+                    </div>
+                    <div id="categorySettingsList" style="padding:1rem 1.25rem; display:grid; gap:0.75rem;">
+                        <p class="empty-note">Loading category settings...</p>
+                    </div>
+                </div>
                 <div class="table-container">
                     <table class="data-table">
                         <thead>

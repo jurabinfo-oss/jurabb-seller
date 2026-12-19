@@ -1,12 +1,24 @@
 // Jurab storefront — real backend data only (no generated/demo products)
 
 const NO_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#1C181A"/><text x="50%" y="50%" fill="#C6A77A" font-family="Georgia,serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="100%" height="100%" fill="#1C181A"/><text x="50%" y="50%" fill="#C6A77A" font-family="Georgia,serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>'
 ).replace(/'/g, '%27');
+
+const CATEGORY_LABELS = {
+    'all': 'All',
+    'socks': 'Socks',
+    'curated-pairs': 'Curated Pairs',
+    'essentials': 'Essentials',
+    'private-drops': 'Private Drops',
+    'panties': 'Essentials',
+    'bra': 'Essentials',
+    'underwear': 'Essentials'
+};
 
 let products = [];
 let cart = [];
-let currentFilter = 'all';
+let currentFilter = 'socks';
+let siteSettings = null;
 
 const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
 
@@ -21,13 +33,14 @@ function money(value) {
 }
 
 function escapeAttr(value) {
-    return String(value == null ? '' : value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 document.addEventListener('DOMContentLoaded', function () {
     setupMobileMenu();
     syncAuthButton();
-    loadProducts();
+    setupAgeGate();
+    loadStorefront();
 });
 
 function syncAuthButton() {
@@ -41,13 +54,115 @@ function syncAuthButton() {
     }
 }
 
+function setupAgeGate() {
+    const modal = document.getElementById('ageGateModal');
+    if (!modal) return;
+    const accepted = localStorage.getItem('jurab_age_confirmed') === '1';
+    if (accepted) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        return;
+    }
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('gate-open');
+    const enter = document.getElementById('ageGateEnter');
+    const leave = document.getElementById('ageGateLeave');
+    if (enter) enter.addEventListener('click', () => {
+        localStorage.setItem('jurab_age_confirmed', '1');
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('gate-open');
+    });
+    if (leave) leave.addEventListener('click', () => {
+        window.location.href = 'https://www.google.com';
+    });
+}
+
+async function loadStorefront() {
+    renderSkeletonCards();
+    await loadSiteSettings();
+    await loadProducts();
+}
+
+async function loadSiteSettings() {
+    try {
+        const data = await JurabAPI.request('/api/site-settings');
+        siteSettings = data.settings || null;
+    } catch (e) {
+        siteSettings = null;
+    }
+    applySiteSettings();
+}
+
+function categoryConfig(key) {
+    const cats = (siteSettings && siteSettings.categories) || {};
+    return cats[key] || null;
+}
+
+function isCategoryEnabled(key) {
+    if (key === 'all') return true;
+    const cfg = categoryConfig(key);
+    if (!cfg) return key === 'socks'; // socks-first fallback
+    if (cfg.locked) return false;
+    return !!cfg.enabled;
+}
+
+function applySiteSettings() {
+    const defaultCat = (siteSettings && siteSettings.defaultCategory) || 'socks';
+    if (!isCategoryEnabled(currentFilter)) {
+        currentFilter = isCategoryEnabled(defaultCat) ? defaultCat : 'socks';
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(tab => {
+        const key = tab.getAttribute('data-filter');
+        const cfg = categoryConfig(key);
+        const enabled = isCategoryEnabled(key);
+        const locked = !!(cfg && cfg.locked);
+        tab.style.display = (key === 'all' || enabled || locked) ? '' : 'none';
+        tab.classList.toggle('is-locked', locked || (!enabled && key !== 'all'));
+        tab.setAttribute('aria-disabled', (locked || (!enabled && key !== 'all')) ? 'true' : 'false');
+        tab.classList.toggle('active', key === currentFilter);
+    });
+
+    document.querySelectorAll('[data-category-card]').forEach(card => {
+        const key = card.getAttribute('data-category-card');
+        const cfg = categoryConfig(key);
+        const enabled = isCategoryEnabled(key);
+        const locked = !!(cfg && cfg.locked);
+        card.style.display = (enabled || locked) ? '' : 'none';
+        card.classList.toggle('is-locked', locked || !enabled);
+        card.setAttribute('aria-disabled', (locked || !enabled) ? 'true' : 'false');
+        if (locked || !enabled) {
+            card.onclick = null;
+        } else {
+            card.onclick = () => filterProducts(key);
+        }
+    });
+}
+
+function renderSkeletonCards(count = 4) {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    grid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="product-card skeleton-card" aria-hidden="true">
+            <div class="product-media skeleton-block"></div>
+            <div class="product-info">
+                <div class="skeleton-line skeleton-line-sm"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line skeleton-line-price"></div>
+                <div class="skeleton-line skeleton-line-sm"></div>
+            </div>
+        </div>`).join('');
+}
+
 async function loadProducts() {
     const grid = document.getElementById('productsGrid');
-    if (grid) grid.innerHTML = '<p class="empty-products">Loading listings...</p>';
+    if (grid) renderSkeletonCards();
     try {
         const data = await JurabAPI.request('/api/products');
-        products = data.products || [];
-        if (grid) displayProducts();
+        products = (data.products || []).filter(p => (p.status || 'active') === 'active');
+        displayProducts();
     } catch (e) {
         products = [];
         if (grid) grid.innerHTML = '<p class="empty-products">Could not load products. Please try again later.</p>';
@@ -58,34 +173,69 @@ function displayProducts() {
     const grid = document.getElementById('productsGrid');
     if (!grid) return;
 
-    const list = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
+    let list = products.slice();
+    if (currentFilter && currentFilter !== 'all') {
+        list = list.filter(p => (p.category || '').toLowerCase() === currentFilter);
+    }
+    // Socks-first ordering when viewing All
+    if (currentFilter === 'all') {
+        list.sort((a, b) => {
+            const as = (a.category || '').toLowerCase() === 'socks' ? 0 : 1;
+            const bs = (b.category || '').toLowerCase() === 'socks' ? 0 : 1;
+            return as - bs;
+        });
+    }
+
     if (!list.length) {
-        grid.innerHTML = '<p class="empty-products">No products listed yet. Check back soon.</p>';
+        const label = CATEGORY_LABELS[currentFilter] || 'this category';
+        grid.innerHTML = `<p class="empty-products">No ${escapeAttr(label.toLowerCase())} listed yet. Check back soon.</p>`;
         return;
     }
 
-    grid.innerHTML = list.map(product => `
-        <div class="product-card" style="cursor:pointer" onclick="viewProduct(${product.id})">
-            <img src="${escapeAttr(imageUrl(product.image_path || product.image))}" alt="${escapeAttr(product.name)}" class="product-image" data-fallback="${NO_IMAGE}" onerror="this.onerror=null;this.src=this.dataset.fallback">
+    grid.innerHTML = list.map(product => {
+        const category = (product.category || '').toLowerCase();
+        const categoryLabel = CATEGORY_LABELS[category] || (product.category || 'Collection');
+        const sellerCode = (product.seller && product.seller.seller_code) || 'Jurab Partner';
+        const isVerified = (product.seller && product.seller.verification_status) === 'approved';
+        const partnerBadge = isVerified
+            ? '<span class="verified-badge" title="Verified Partner"><i class="fas fa-circle-check"></i> Verified Partner</span>'
+            : '<span class="verified-badge partner-badge" title="Jurab Partner"><i class="fas fa-circle-check"></i> Partner</span>';
+        return `
+        <article class="product-card" onclick="viewProduct(${product.id})">
+            <div class="product-media">
+                <img src="${escapeAttr(imageUrl(product.image_path || product.image))}" alt="${escapeAttr(product.name)}" class="product-image" loading="lazy" data-fallback="${NO_IMAGE}" onerror="this.onerror=null;this.src=this.dataset.fallback">
+                <span class="product-tag">Pre-loved • 1 of 1</span>
+            </div>
             <div class="product-info">
-                <span class="product-category">${escapeAttr(product.category)}</span>
+                <div class="product-meta-row">
+                    <span class="product-category">${escapeAttr(categoryLabel)}</span>
+                    ${partnerBadge}
+                </div>
                 <h3 class="product-name">${escapeAttr(product.name)}</h3>
-                <p class="product-seller"><i class="fas fa-user"></i> ${escapeAttr((product.seller && product.seller.seller_code) || 'Jurab Seller')}</p>
                 <p class="product-price">${money(product.price)}</p>
+                <p class="product-seller">By ${escapeAttr(sellerCode)}</p>
                 <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${product.id})">
                     <i class="fas fa-shopping-bag"></i> Add to Bag
                 </button>
             </div>
-        </div>`).join('');
+        </article>`;
+    }).join('');
 }
 
 function filterProducts(category) {
-    currentFilter = category;
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-        const label = tab.textContent.trim().toLowerCase();
-        tab.classList.toggle('active', category === 'all' ? label === 'all' : label.includes(category));
+    const key = (category || 'all').toLowerCase();
+    if (key !== 'all' && !isCategoryEnabled(key)) {
+        return; // locked/disabled
+    }
+    currentFilter = key;
+    document.querySelectorAll('[data-filter]').forEach(tab => {
+        tab.classList.toggle('active', tab.getAttribute('data-filter') === currentFilter);
     });
     displayProducts();
+    const productsSection = document.getElementById('products');
+    if (productsSection && window.event) {
+        productsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 }
 
 function addToCart(productId) {

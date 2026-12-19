@@ -55,10 +55,11 @@
     <section id="home" class="hero">
         <div class="hero-container">
             <div class="hero-content">
-                <h1 class="hero-title">Vintage <span class="gradient-text">Thrift</span> Finds</h1>
-                <p class="hero-subtitle">Curated pre-loved pieces from verified sellers. One-of-a-kind vintage fashion.</p>
+                <p class="section-kicker">Private Boutique · 18+</p>
+                <h1 class="hero-title">Socks, <span class="gradient-text">Curated</span> First.</h1>
+                <p class="hero-subtitle">A socks-first private collection of pre-owned personal pieces from verified partners. Discreet, intimate, one of one.</p>
                 <div class="hero-buttons">
-                    <a href="#products" class="btn btn-primary">Shop Now <i class="fas fa-arrow-right"></i></a>
+                    <a href="#products" class="btn btn-primary" onclick="filterProducts('socks')">Shop Socks <i class="fas fa-arrow-right"></i></a>
                 </div>
             </div>
             <div class="hero-image">
@@ -72,36 +73,49 @@
     <!-- Categories -->
     <section class="categories">
         <div class="container">
-            <h2 class="section-title">Shop by Category</h2>
-            <div class="categories-grid">
-                <div class="category-card" onclick="filterProducts('kurtis')">
-                    <img src="images/kurti.jpeg" alt="Kurtis">
-                    <div class="category-overlay">
-                        <h3>Kurtis</h3>
-                        <p>Vintage & pre-loved</p>
+            <div class="section-head">
+                <p class="section-kicker">The Collection</p>
+                <h2 class="section-title">Shop by Category</h2>
+            </div>
+            <div class="categories-grid" id="categoryCards">
+                <button class="category-card" data-category-card="socks" onclick="filterProducts('socks')" type="button">
+                    <div class="category-media">
+                        <img src="images/socks.jpg" alt="Socks">
                     </div>
-                </div>
-                <div class="category-card" onclick="filterProducts('socks')">
-                    <img src="images/socks.jpg" alt="Ladies Socks">
-                    <div class="category-overlay">
-                        <h3>Ladies Socks</h3>
-                        <p>Cozy finds</p>
+                    <div class="category-meta">
+                        <span class="category-name">Socks</span>
+                        <span class="category-sub">The first drop</span>
                     </div>
-                </div>
-                <div class="category-card" onclick="filterProducts('panties')">
-                    <img src="images/panties.jpg" alt="Girls Underwear/Panties">
-                    <div class="category-overlay">
-                        <h3>Girls Underwear/Panties</h3>
-                        <p>Intimate wear</p>
+                </button>
+                <button class="category-card" data-category-card="curated-pairs" onclick="filterProducts('curated-pairs')" type="button">
+                    <div class="category-media">
+                        <img src="images/socks.jpg" alt="Curated Pairs">
                     </div>
-                </div>
-                <div class="category-card" onclick="filterProducts('suit')">
-                    <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=300&h=200&fit=crop" alt="Suits">
-                    <div class="category-overlay">
-                        <h3>Thrifted Suits</h3>
-                        <p>Vintage sets</p>
+                    <div class="category-meta">
+                        <span class="category-name">Curated Pairs</span>
+                        <span class="category-sub">Selected sets</span>
                     </div>
-                </div>
+                </button>
+                <button class="category-card is-locked" data-category-card="essentials" type="button" aria-disabled="true">
+                    <div class="category-media">
+                        <img src="images/panties.jpg" alt="Essentials">
+                        <span class="category-lock"><i class="fas fa-lock"></i> Coming Soon</span>
+                    </div>
+                    <div class="category-meta">
+                        <span class="category-name">Essentials</span>
+                        <span class="category-sub">Coming soon</span>
+                    </div>
+                </button>
+                <button class="category-card is-locked" data-category-card="private-drops" type="button" aria-disabled="true">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=500&h=700&fit=crop" alt="Private Drops">
+                        <span class="category-lock"><i class="fas fa-lock"></i> Coming Soon</span>
+                    </div>
+                    <div class="category-meta">
+                        <span class="category-name">Private Drops</span>
+                        <span class="category-sub">Private boutique</span>
+                    </div>
+                </button>
             </div>
         </div>
     </section>
@@ -110,18 +124,19 @@
     <section id="products" class="products">
         <div class="container">
             <div class="products-header">
-                <h2 class="section-title">Vintage Thrift Collection</h2>
-                <div class="filter-tabs">
-                    <button class="filter-tab active" onclick="filterProducts('all')">All</button>
-                    <button class="filter-tab" onclick="filterProducts('kurtis')">Kurtis</button>
-                    <button class="filter-tab" onclick="filterProducts('socks')">Socks</button>
-                    <button class="filter-tab" onclick="filterProducts('panties')">Girls Underwear/Panties</button>
-                    <button class="filter-tab" onclick="filterProducts('bra')">Bras</button>
-                    <button class="filter-tab" onclick="filterProducts('suit')">Suits</button>
-                    <button class="filter-tab" onclick="filterProducts('underwear')">Underwear</button>
+                <div>
+                    <p class="section-kicker">Socks First</p>
+                    <h2 class="section-title">The Private Collection</h2>
+                </div>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-tab" data-filter="all" onclick="filterProducts('all')">All</button>
+                    <button class="filter-tab active" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
+                    <button class="filter-tab" data-filter="curated-pairs" onclick="filterProducts('curated-pairs')">Curated Pairs</button>
+                    <button class="filter-tab is-locked" data-filter="essentials" onclick="filterProducts('essentials')" aria-disabled="true">Essentials <span class="tab-lock">Coming Soon</span></button>
+                    <button class="filter-tab is-locked" data-filter="private-drops" onclick="filterProducts('private-drops')" aria-disabled="true">Private Drops <span class="tab-lock">Coming Soon</span></button>
                 </div>
             </div>
-            <p class="stock-note"><i class="fas fa-info-circle"></i> Only available stock from verified sellers</p>
+            <p class="stock-note"><i class="fas fa-shield-alt"></i> Verified partners · Pre-owned personal pieces · Discreet packaging</p>
             <div class="products-grid" id="productsGrid">
                 <!-- Products will be dynamically loaded -->
             </div>
@@ -248,6 +263,38 @@
             </div>
         </div>
     </div>
+
+    <!-- 18+ Gate Modal -->
+    <div id="ageGateModal" class="age-gate" aria-hidden="true">
+        <div class="age-gate-card" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+            <p class="age-gate-kicker">Private Boutique</p>
+            <h2 id="ageGateTitle">18+ Private Boutique</h2>
+            <p class="age-gate-copy">This space features pre-owned personal pieces curated for adults. Please confirm you are 18 or older to enter.</p>
+            <div class="age-gate-actions">
+                <button class="btn btn-primary" id="ageGateEnter" type="button">Enter</button>
+                <button class="btn btn-secondary age-gate-leave" id="ageGateLeave" type="button">Leave</button>
+            </div>
+            <p class="age-gate-note">By entering, you confirm you are 18+ and understand items are sold as pre-owned, final-sale pieces.</p>
+        </div>
+    </div>
+
+    <!-- Footer / FAQ note -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="brand-name">Jurab</span>
+                <p class="footer-tagline">A private, socks-first boutique.</p>
+            </div>
+            <div class="footer-note">
+                <p class="footer-note-title"><i class="fas fa-circle-info"></i> Discreet &amp; final sale</p>
+                <p>Items are pre-owned personal pieces sold as-is. Every order is packed in 100% discreet packaging. For hygiene and privacy, all sales are final.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#products">Shop</a>
+                <a href="pages/reset-password.html">Account help</a>
+            </div>
+        </div>
+    </footer>
 
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="js/config.js"></script>

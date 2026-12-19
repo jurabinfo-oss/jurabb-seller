@@ -106,6 +106,64 @@ def require_role(handler, roles):
     return user
 
 
+DEFAULT_SITE_SETTINGS = {
+    "categories": {
+        "socks": {"label": "Socks", "enabled": True, "locked": False, "order": 1},
+        "curated-pairs": {"label": "Curated Pairs", "enabled": True, "locked": False, "order": 2},
+        "essentials": {"label": "Essentials", "enabled": False, "locked": True, "order": 3},
+        "private-drops": {"label": "Private Drops", "enabled": False, "locked": True, "order": 4},
+    },
+    "defaultCategory": "socks",
+}
+
+
+def ensure_site_settings():
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS site_settings (key TEXT PRIMARY KEY, value TEXT)")
+    cur.execute("SELECT value FROM site_settings WHERE key = ?", ("catalog",))
+    row = cur.fetchone()
+    if not row:
+        cur.execute(
+            "INSERT INTO site_settings (key, value) VALUES (?, ?)",
+            ("catalog", json.dumps(DEFAULT_SITE_SETTINGS)),
+        )
+        conn.commit()
+    conn.close()
+
+
+def get_site_settings():
+    ensure_site_settings()
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT value FROM site_settings WHERE key = ?", ("catalog",))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return json.loads(json.dumps(DEFAULT_SITE_SETTINGS))
+    try:
+        data = json.loads(row["value"])
+        # merge defaults for any missing keys/categories
+        merged = json.loads(json.dumps(DEFAULT_SITE_SETTINGS))
+        if isinstance(data, dict):
+            if isinstance(data.get("categories"), dict):
+                merged["categories"].update(data["categories"])
+            if data.get("defaultCategory"):
+                merged["defaultCategory"] = data["defaultCategory"]
+        return merged
+    except Exception:
+        return json.loads(json.dumps(DEFAULT_SITE_SETTINGS))
+
+
+def save_site_settings(data):
+    ensure_site_settings()
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("UPDATE site_settings SET value = ? WHERE key = ?", (json.dumps(data), "catalog"))
+    conn.commit()
+    conn.close()
+
+
 def ensure_admin_user():
     conn = get_conn()
     cur = conn.cursor()
@@ -446,6 +504,9 @@ class Handler(BaseHTTPRequestHandler):
                 "key_id": key_id if razorpay_configured() else None,
             })
 
+        if path == "/api/site-settings":
+            return json_response(self, 200, {"settings": get_site_settings()})
+
         if path.startswith("/uploads/"):
             return self.serve_upload(path)
 
@@ -486,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
             cur = conn.cursor()
             cur.execute(
                 """
-                SELECT p.*, u.email as seller_email, sp.seller_code, sp.full_name as seller_full_name, sp.photo_path as seller_photo
+                SELECT p.*, u.email as seller_email, sp.seller_code, sp.full_name as seller_full_name, sp.photo_path as seller_photo, sp.verification_status as seller_verification_status
                 FROM products p
                 JOIN users u ON u.id = p.seller_user_id
                 LEFT JOIN seller_profiles sp ON sp.user_id = p.seller_user_id
@@ -498,7 +559,11 @@ class Handler(BaseHTTPRequestHandler):
             for r in cur.fetchall():
                 d = dict(r)
                 # anonymize for public
-                d["seller"] = {"seller_code": d.pop("seller_code", None), "photo_path": d.pop("seller_photo", None)}
+                d["seller"] = {
+                    "seller_code": d.pop("seller_code", None),
+                    "photo_path": d.pop("seller_photo", None),
+                    "verification_status": d.pop("seller_verification_status", None),
+                }
                 d.pop("seller_email", None)
                 d.pop("seller_full_name", None)
                 rows.append(d)
@@ -828,6 +893,40 @@ class Handler(BaseHTTPRequestHandler):
             conn.commit()
             conn.close()
             return json_response(self, 200, {"ok": True})
+
+        if path == "/api/admin/site-settings":
+            user = require_role(self, ["admin"])
+            if not user:
+                return
+            data = read_json(self)
+            current = get_site_settings()
+            incoming = data.get("settings") if isinstance(data.get("settings"), dict) else data
+            if not isinstance(incoming, dict):
+                return json_response(self, 400, {"error": "Invalid settings payload"})
+
+            categories = current.get("categories", {})
+            incoming_cats = incoming.get("categories")
+            if isinstance(incoming_cats, dict):
+                for key, value in incoming_cats.items():
+                    if key not in categories or not isinstance(value, dict):
+                        continue
+                    # keep label/order/locked from defaults unless explicitly provided
+                    categories[key]["enabled"] = bool(value.get("enabled", categories[key].get("enabled")))
+                    if "locked" in value:
+                        categories[key]["locked"] = bool(value["locked"])
+                    if "label" in value and isinstance(value["label"], str):
+                        categories[key]["label"] = value["label"]
+                    if "order" in value:
+                        try:
+                            categories[key]["order"] = int(value["order"])
+                        except Exception:
+                            pass
+            current["categories"] = categories
+            default_cat = incoming.get("defaultCategory")
+            if isinstance(default_cat, str) and default_cat in categories:
+                current["defaultCategory"] = default_cat
+            save_site_settings(current)
+            return json_response(self, 200, {"settings": current})
 
         if path == "/api/admin/invites":
             user = require_role(self, ["admin"])
@@ -1208,7 +1307,7 @@ class Handler(BaseHTTPRequestHandler):
             price_raw = (fields.get("price") or "").strip()
             condition = (fields.get("condition") or "").strip()
             description = (fields.get("description") or "").strip()
-            allowed = {"kurtis", "socks", "panties", "bra", "suit", "underwear"}
+            allowed = {"socks", "curated-pairs", "essentials", "private-drops", "panties", "bra", "underwear"}
             try:
                 price = float(price_raw)
             except (TypeError, ValueError):
@@ -1296,6 +1395,7 @@ class Handler(BaseHTTPRequestHandler):
 def run(host="0.0.0.0", port=3001):
     init_db()
     ensure_admin_user()
+    ensure_site_settings()
     httpd = ThreadingHTTPServer((host, port), Handler)
     print(f"Jurab backend running on http://{host}:{port}")
     print(f"Admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")

@@ -56,7 +56,7 @@ function showSection(sectionName) {
     if (sectionName === 'invites') renderSellerInvites();
     if (sectionName === 'users') renderUsers();
     if (sectionName === 'sellers') renderSellers();
-    if (sectionName === 'products') renderProducts();
+    if (sectionName === 'products') { renderProducts(); loadCategorySettings(); }
     if (sectionName === 'orders') renderOrders();
 }
 
@@ -305,3 +305,78 @@ function toggleSidebar(force) {
     if (overlay) overlay.classList.toggle('active', open);
 }
 window.toggleSidebar = toggleSidebar;
+
+// ---------- Catalog category settings ----------
+const DEFAULT_CATEGORY_SETTINGS = {
+    categories: {
+        socks: { label: 'Socks', enabled: true, locked: false, order: 1 },
+        'curated-pairs': { label: 'Curated Pairs', enabled: true, locked: false, order: 2 },
+        essentials: { label: 'Essentials', enabled: false, locked: true, order: 3 },
+        'private-drops': { label: 'Private Drops', enabled: false, locked: true, order: 4 }
+    },
+    defaultCategory: 'socks'
+};
+
+let categorySettings = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_SETTINGS));
+
+async function loadCategorySettings() {
+    const container = document.getElementById('categorySettingsList');
+    if (!container) return;
+    try {
+        const data = await apiGet('/api/site-settings');
+        if (data && data.settings) categorySettings = data.settings;
+    } catch (e) {
+        // keep defaults
+    }
+    renderCategorySettings();
+}
+
+function renderCategorySettings() {
+    const container = document.getElementById('categorySettingsList');
+    if (!container) return;
+    const cats = categorySettings.categories || {};
+    const rows = Object.keys(cats).sort((a,b) => (cats[a].order||0)-(cats[b].order||0)).map(key => {
+        const c = cats[key];
+        const locked = !!c.locked;
+        const enabled = !!c.enabled;
+        return `
+            <label style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.85rem 1rem; border:1px solid rgba(255,255,255,0.08); border-radius:12px; background:rgba(255,255,255,0.02);">
+                <div>
+                    <div style="font-weight:600; color:#F2ECE8;">${escapeHtml(c.label || key)} ${locked ? '<span style="color:#C6A77A; font-size:0.78rem; margin-left:0.4rem;">(Locked / Coming Soon)</span>' : ''}</div>
+                    <div style="color:#9C9296; font-size:0.8rem; margin-top:0.2rem;">${escapeHtml(key)}${key === 'socks' ? ' · Socks-first default' : ''}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.8rem;">
+                    <span style="font-size:0.8rem; color:#9C9296;">${locked ? 'Locked' : (enabled ? 'Enabled' : 'Hidden')}</span>
+                    <input type="checkbox" ${enabled ? 'checked' : ''} ${locked ? 'disabled' : ''} onchange="toggleCategorySetting('${escapeHtml(key)}', this.checked)" style="width:18px; height:18px; accent-color:#C6A77A;">
+                </div>
+            </label>`;
+    });
+    container.innerHTML = rows.join('') || '<p class="empty-note">No categories configured.</p>';
+}
+
+function toggleCategorySetting(key, enabled) {
+    if (!categorySettings.categories) categorySettings.categories = {};
+    if (!categorySettings.categories[key]) return;
+    categorySettings.categories[key].enabled = !!enabled;
+    renderCategorySettings();
+}
+
+async function saveCategorySettings() {
+    if (!ADMIN_API()) { alert('API unavailable.'); return; }
+    const btn = document.getElementById('saveCategorySettingsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+        const data = await ADMIN_API().request('/api/admin/site-settings', {
+            method: 'POST',
+            headers: ADMIN_API().authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ settings: categorySettings })
+        });
+        if (data && data.settings) categorySettings = data.settings;
+        renderCategorySettings();
+        alert('Category settings saved.');
+    } catch (e) {
+        alert('Could not save category settings: ' + (e.message || 'please try again'));
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Category Settings'; }
+    }
+}
