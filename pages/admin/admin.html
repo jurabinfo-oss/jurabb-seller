@@ -240,8 +240,8 @@
             <!-- Orders Section -->
             <section id="orders" class="content-section">
                 <div class="section-header"><h2>All Orders</h2></div>
-                <div class="table-container">
-                    <table class="data-table">
+                <div class="table-container orders-table-wrap">
+                    <table class="data-table orders-data-table">
                         <thead>
                             <tr>
                                 <th>Order ID</th>
@@ -250,14 +250,16 @@
                                 <th>Buyer</th>
                                 <th>Amount</th>
                                 <th>Status</th>
+                                <th>Custom Request</th>
                                 <th>Date</th>
                             </tr>
                         </thead>
                         <tbody id="ordersTableBody">
-                            <tr><td colspan="7" class="empty-note-cell">Loading...</td></tr>
+                            <tr><td colspan="8" class="empty-note-cell">Loading...</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <div id="ordersCards" class="orders-cards" aria-label="Orders list"></div>
             </section>
         </main>
     </div>

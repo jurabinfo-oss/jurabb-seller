@@ -46,7 +46,20 @@
         .review-stars { color: #C6A77A; margin-bottom: 0.3rem; }
         .review-form { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
         .review-form select, .review-form textarea, .buy-modal-body input { width: 100%; padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-color); background: #181415; color: var(--text-light); font-family: inherit; }
-        @media (max-width: 968px) { .detail-grid { grid-template-columns: 1fr; gap: 2rem; } .info-grid { grid-template-columns: 1fr; } }
+        .custom-request-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.25rem; }
+        .custom-request-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; }
+        .custom-request-kicker { color: var(--gold); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 0.25rem; }
+        .custom-request-card h3 { margin:0 0 0.25rem; font-size:1.1rem; }
+        .custom-request-sub { color: var(--muted); font-size: 0.86rem; margin:0; }
+        .cr-toggle { display:inline-flex; align-items:center; gap:0.6rem; color:#E8DDD6; font-size:0.9rem; white-space:nowrap; }
+        .cr-toggle input { width:18px; height:18px; accent-color:#C6A77A; }
+        .custom-request-body { margin-top:1rem; display:flex; flex-direction:column; gap:0.9rem; }
+        .cr-tags { display:flex; flex-wrap:wrap; gap:0.6rem; }
+        .cr-tag { display:inline-flex; align-items:center; gap:0.45rem; padding:0.55rem 0.75rem; border:1px solid var(--border-color); border-radius:999px; background:#181415; color:#D8C9C2; font-size:0.8rem; cursor:pointer; }
+        .cr-tag input { accent-color:#C6A77A; }
+        .custom-request-body textarea, .custom-request-body input[type="number"] { width:100%; padding:0.8rem; border-radius:10px; border:1px solid var(--border-color); background:#181415; color:var(--text-light); font-family:inherit; }
+        .custom-request-body label { display:block; margin-bottom:0.35rem; font-size:0.86rem; color:#D8C9C2; }
+        @media (max-width: 968px) { .detail-grid { grid-template-columns: 1fr; gap: 2rem; } .info-grid { grid-template-columns: 1fr; } .custom-request-head { flex-direction:column; } }
     </style>
 </head>
 <body>
@@ -137,6 +150,37 @@
                     </div>
                 </div>
 
+                <div class="custom-request-card" id="customRequestCard">
+                    <div class="custom-request-head">
+                        <div>
+                            <p class="custom-request-kicker">Optional</p>
+                            <h3>Custom Request / Personalization</h3>
+                            <p class="custom-request-sub">Private request sent only to the seller with your order.</p>
+                        </div>
+                        <label class="cr-toggle">
+                            <input type="checkbox" id="crEnabled" onchange="toggleCustomRequest()">
+                            <span>Enable</span>
+                        </label>
+                    </div>
+                    <div class="custom-request-body" id="customRequestBody" style="display:none;">
+                        <div class="cr-tags">
+                            <label class="cr-tag"><input type="checkbox" value="Extended Wear"> <span>Extended Wear</span></label>
+                            <label class="cr-tag"><input type="checkbox" value="Custom Request"> <span>Custom Request</span></label>
+                            <label class="cr-tag"><input type="checkbox" value="Personal Note"> <span>Personal Note</span></label>
+                            <label class="cr-tag"><input type="checkbox" value="Vacuum Sealed"> <span>Vacuum Sealed</span></label>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="crInstructions">Private instructions</label>
+                            <textarea id="crInstructions" rows="3" placeholder="Add private instructions for the seller..."></textarea>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="crAddonFee">Optional add-on fee (₹)</label>
+                            <input type="number" id="crAddonFee" min="0" step="1" placeholder="0">
+                        </div>
+                        <p class="auth-note" style="margin:0;"><i class="fas fa-lock"></i> Your request is private. Only the assigned seller and admin can see it.</p>
+                    </div>
+                </div>
+
                 <div class="action-buttons">
                     <button class="btn btn-primary btn-large" onclick="openBuyModal()">
                         <i class="fas fa-bolt"></i> Buy Now
@@ -182,13 +226,16 @@
                 <button onclick="closeBuyModal()" class="close-modal"><i class="fas fa-times"></i></button>
             </div>
             <div class="buy-modal-body">
-                <div class="pfp-reveal">
-                    <div id="modalSellerPfp" class="placeholder-pfp">S</div>
-                    <div>
-                        <p style="font-weight:600;">Seller Profile (visible once)</p>
-                        <p id="modalSellerName" style="color:var(--text-gray); font-size:0.9rem;"></p>
-                        <p style="font-size:0.85rem; color:var(--baby-pink);">You can view seller's pfp once while buying</p>
+                <div class="pfp-reveal" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; align-items:center; gap:1rem;">
+                        <div id="modalSellerPfp" class="placeholder-pfp">S</div>
+                        <div>
+                            <p style="font-weight:600;">Seller Profile (protected one-time view)</p>
+                            <p id="modalSellerName" style="color:var(--text-gray); font-size:0.9rem;"></p>
+                            <p style="font-size:0.85rem; color:var(--gold);">Hold to view once. After viewing it will expire.</p>
+                        </div>
                     </div>
+                    <div id="sellerPhotoOneView" style="margin-top:0.85rem; max-width:280px;"></div>
                 </div>
                 <div class="form-group">
                     <label>Your Delivery Address <span style="color:#b83a5e">*</span></label>
@@ -222,6 +269,7 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/one-view-media.js"></script>
     <script src="../js/app.js"></script>
     <script>
         let currentProduct = null;
@@ -343,18 +391,52 @@
             setText('sellerBadge', 'ID Protected');
             const pfp = document.getElementById('modalSellerPfp');
             const photo = currentProduct.seller && currentProduct.seller.photo_path;
-            if (photo) {
-                pfp.innerHTML = '<img src="' + esc(imgUrl(photo)) + '" alt="Seller">';
-            } else {
-                pfp.textContent = ((currentProduct.seller && currentProduct.seller.seller_code) || 'S').slice(0, 1);
+            const sellerCode = (currentProduct.seller && currentProduct.seller.seller_code) || 'Seller';
+            if (pfp) pfp.textContent = sellerCode.slice(0, 1);
+            setText('sellerAvatar', sellerCode.slice(0, 1));
+
+            const holder = document.getElementById('sellerPhotoOneView');
+            if (holder) {
+                holder.innerHTML = '';
+                if (photo) {
+                    const user = (() => { try { return JSON.parse(localStorage.getItem('thriftloop_current_user') || 'null'); } catch(e){ return null; } })();
+                    const viewerLabel = (user && (user.email || user.name || user.id)) || 'buyer';
+                    const photoKey = `product:${currentProduct.id}:seller-photo:${currentProduct.seller_user_id}`;
+                    if (window.OneViewMedia) {
+                        window.OneViewMedia.mount(holder, {
+                            src: imgUrl(photo),
+                            photoKey,
+                            viewerLabel,
+                            orderId: null
+                        });
+                    } else {
+                        holder.innerHTML = '<p class="empty-note">Protected photo unavailable.</p>';
+                    }
+                } else {
+                    holder.innerHTML = '<p class="empty-note" style="padding:0.75rem 0;">No seller photo available.</p>';
+                }
             }
-            setText('sellerAvatar', ((currentProduct.seller && currentProduct.seller.seller_code) || 'T').slice(0, 1));
+
             document.getElementById('buyModal').classList.add('active');
-            localStorage.setItem('thriftloop_pfp_viewed_' + currentProduct.seller_user_id, '1');
         }
 
         function closeBuyModal() {
             document.getElementById('buyModal').classList.remove('active');
+        }
+
+        function toggleCustomRequest() {
+            const enabled = document.getElementById('crEnabled');
+            const body = document.getElementById('customRequestBody');
+            if (body) body.style.display = (enabled && enabled.checked) ? 'flex' : 'none';
+        }
+
+        function getCustomRequestPayload() {
+            const enabled = document.getElementById('crEnabled');
+            if (!enabled || !enabled.checked) return null;
+            const tags = Array.from(document.querySelectorAll('.cr-tag input[type="checkbox"]:checked')).map(i => i.value);
+            const instructions = (document.getElementById('crInstructions')?.value || '').trim();
+            const addonFee = Number(document.getElementById('crAddonFee')?.value || 0);
+            return { enabled: true, tags, instructions, addon_fee: isNaN(addonFee) ? 0 : Math.max(0, addonFee) };
         }
 
         async function confirmPurchase() {
@@ -385,7 +467,8 @@
                         buyer_delivery_address: address,
                         buyer_phone: phone,
                         preferred_delivery_time: document.getElementById('deliveryTime').value,
-                        note: document.getElementById('buyerNote').value.trim()
+                        note: document.getElementById('buyerNote').value.trim(),
+                        custom_request: getCustomRequestPayload()
                     })
                 });
 

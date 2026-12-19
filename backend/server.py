@@ -164,6 +164,35 @@ def save_site_settings(data):
     conn.close()
 
 
+def ensure_photo_views_table():
+    conn = get_conn()
+    cur = conn.cursor()
+    if USING_POSTGRES:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS photo_views (
+                id SERIAL PRIMARY KEY,
+                photo_key TEXT NOT NULL,
+                viewer_user_id INTEGER NOT NULL,
+                order_id INTEGER,
+                viewed_at TEXT NOT NULL,
+                UNIQUE(photo_key, viewer_user_id)
+            )
+        """)
+    else:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS photo_views (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                photo_key TEXT NOT NULL,
+                viewer_user_id INTEGER NOT NULL,
+                order_id INTEGER,
+                viewed_at TEXT NOT NULL,
+                UNIQUE(photo_key, viewer_user_id)
+            )
+        """)
+    conn.commit()
+    conn.close()
+
+
 def ensure_admin_user():
     conn = get_conn()
     cur = conn.cursor()
@@ -517,6 +546,20 @@ class Handler(BaseHTTPRequestHandler):
             user.pop("token", None)
             user.pop("expires_at", None)
             return json_response(self, 200, {"user": user})
+
+        if path == "/api/photo-views/status":
+            user = get_current_user(self)
+            if not user:
+                return json_response(self, 401, {"error": "Unauthorized"})
+            key = (qs.get("key") or [""])[0].strip()
+            if not key:
+                return json_response(self, 400, {"error": "Missing key"})
+            conn = get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT viewed_at FROM photo_views WHERE photo_key=? AND viewer_user_id=?", (key, user["id"]))
+            row = cur.fetchone()
+            conn.close()
+            return json_response(self, 200, {"key": key, "viewed": bool(row), "viewed_at": (row["viewed_at"] if row else None)})
 
         if path == "/api/admin/invites":
             user = require_role(self, ["admin"])
@@ -1036,6 +1079,26 @@ class Handler(BaseHTTPRequestHandler):
             buyer_phone = (data.get("buyer_phone") or "").strip()
             preferred_delivery_time = data.get("preferred_delivery_time")
             note = (data.get("note") or "").strip()
+            custom_request = data.get("custom_request") if isinstance(data.get("custom_request"), dict) else None
+            custom_request_json = None
+            custom_request_status = None
+            custom_request_fee = 0.0
+            if custom_request and custom_request.get("enabled"):
+                tags = custom_request.get("tags") if isinstance(custom_request.get("tags"), list) else []
+                allowed_tags = {"Extended Wear", "Custom Request", "Personal Note", "Vacuum Sealed"}
+                tags = [t for t in tags if isinstance(t, str) and t in allowed_tags][:6]
+                instructions = (custom_request.get("instructions") or "").strip()[:1000]
+                try:
+                    custom_request_fee = max(0.0, float(custom_request.get("addon_fee") or 0))
+                except (TypeError, ValueError):
+                    custom_request_fee = 0.0
+                custom_request_json = json.dumps({
+                    "enabled": True,
+                    "tags": tags,
+                    "instructions": instructions,
+                    "addon_fee": custom_request_fee,
+                })
+                custom_request_status = "Pending Approval"
             if not buyer_delivery_address or not buyer_phone:
                 return json_response(self, 400, {"error": "Delivery address and phone number are required"})
 
@@ -1062,6 +1125,7 @@ class Handler(BaseHTTPRequestHandler):
                     return json_response(self, 400, {"error": "One of the products is no longer available"})
                 products.append((product, qty))
                 total += float(product["price"]) * qty
+            total += float(custom_request_fee or 0)
 
             if total <= 0:
                 conn.close()
@@ -1080,24 +1144,28 @@ class Handler(BaseHTTPRequestHandler):
             payment_provider = "razorpay" if razorpay_order else "manual"
             payment_order_id = razorpay_order["id"] if razorpay_order else None
 
+            first_order = True
             for product, qty in products:
                 for _ in range(qty):
                     order_code = "ORD-" + secrets.token_hex(4).upper()
+                    line_amount = float(product["price"]) + (float(custom_request_fee or 0) if first_order else 0.0)
                     cur.execute(
                         """INSERT INTO orders
                            (order_code,product_id,buyer_user_id,seller_user_id,buyer_name,buyer_phone,
                             buyer_delivery_address,preferred_delivery_time,note,status,amount,
                             checkout_ref,payment_status,payment_provider,payment_order_id,payment_id,
-                            paid_at,created_at,updated_at)
-                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            paid_at,created_at,updated_at,custom_request_json,custom_request_status,custom_request_fee)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                         (
                             order_code, product["id"], user["id"], product["seller_user_id"],
                             user.get("name"), buyer_phone, buyer_delivery_address,
-                            preferred_delivery_time, note, "requested", product["price"],
+                            preferred_delivery_time, note, "requested", line_amount,
                             checkout_ref, payment_status, payment_provider, payment_order_id,
                             None, None, now_iso(), now_iso(),
+                            custom_request_json, custom_request_status, (custom_request_fee if first_order else 0.0),
                         ),
                     )
+                    first_order = False
 
             for pid in {product["id"] for product, _ in products}:
                 cur.execute("UPDATE products SET status='sold' WHERE id=?", (pid,))
@@ -1356,6 +1424,68 @@ class Handler(BaseHTTPRequestHandler):
             conn.close()
             return json_response(self, 200, {"product": product})
 
+        if path == "/api/photo-views/mark":
+            user = get_current_user(self)
+            if not user:
+                return json_response(self, 401, {"error": "Unauthorized"})
+            data = read_json(self)
+            key = (data.get("key") or "").strip()
+            order_id = data.get("order_id")
+            if not key:
+                return json_response(self, 400, {"error": "Missing key"})
+            conn = get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT id, viewed_at FROM photo_views WHERE photo_key=? AND viewer_user_id=?", (key, user["id"]))
+            row = cur.fetchone()
+            if row:
+                conn.close()
+                return json_response(self, 200, {"ok": True, "viewed": True, "viewed_at": row["viewed_at"]})
+            viewed_at = now_iso()
+            try:
+                cur.execute(
+                    "INSERT INTO photo_views (photo_key, viewer_user_id, order_id, viewed_at) VALUES (?,?,?,?)",
+                    (key, user["id"], order_id, viewed_at),
+                )
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                cur.execute("SELECT viewed_at FROM photo_views WHERE photo_key=? AND viewer_user_id=?", (key, user["id"]))
+                row = cur.fetchone()
+                conn.close()
+                return json_response(self, 200, {"ok": True, "viewed": True, "viewed_at": (row["viewed_at"] if row else viewed_at)})
+            conn.close()
+            return json_response(self, 200, {"ok": True, "viewed": True, "viewed_at": viewed_at})
+
+        if m := re.match(r"^/api/seller/orders/(\d+)/custom-request$", path):
+            user = require_role(self, ["seller"])
+            if not user:
+                return
+            oid = int(m.group(1))
+            data = read_json(self)
+            status = (data.get("status") or "").strip()
+            norm = {
+                "Pending Approval": "Pending Approval",
+                "Accept": "Accepted",
+                "Accepted": "Accepted",
+                "Counter": "Countered",
+                "Countered": "Countered",
+                "Decline": "Declined",
+                "Declined": "Declined",
+            }.get(status)
+            if not norm:
+                return json_response(self, 400, {"error": "Invalid status"})
+            conn = get_conn()
+            cur = conn.cursor()
+            cur.execute("UPDATE orders SET custom_request_status=?, updated_at=? WHERE id=? AND seller_user_id=?", (norm, now_iso(), oid, user["id"]))
+            if cur.rowcount == 0:
+                conn.close()
+                return json_response(self, 404, {"error": "Order not found"})
+            conn.commit()
+            cur.execute("SELECT * FROM orders WHERE id=?", (oid,))
+            row = cur.fetchone()
+            conn.close()
+            return json_response(self, 200, {"order": dict(row) if row else None})
+
         return json_response(self, 404, {"error": "Not found"})
 
     def serve_upload(self, path):
@@ -1396,6 +1526,7 @@ def run(host="0.0.0.0", port=3001):
     init_db()
     ensure_admin_user()
     ensure_site_settings()
+    ensure_photo_views_table()
     httpd = ThreadingHTTPServer((host, port), Handler)
     print(f"Jurab backend running on http://{host}:{port}")
     print(f"Admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")

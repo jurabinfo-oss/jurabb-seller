@@ -392,6 +392,9 @@ COLUMN_MIGRATIONS = {
         ("payment_order_id", "TEXT"),
         ("payment_id", "TEXT"),
         ("paid_at", "TEXT"),
+        ("custom_request_json", "TEXT"),
+        ("custom_request_status", "TEXT"),
+        ("custom_request_fee", "REAL"),
     ],
 }
 

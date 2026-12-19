@@ -147,10 +147,31 @@ async function loadOrders() {
         setText('earningsCompleted', sellerOrders.filter(o => o.status === 'delivered').length);
 
         tbody.innerHTML = sellerOrders.length
-            ? sellerOrders.map(o => `
+            ? sellerOrders.map(o => {
+                let cr = o.custom_request_json;
+                if (typeof cr === 'string') { try { cr = JSON.parse(cr); } catch(e) { cr = null; } }
+                const hasCr = cr && cr.enabled;
+                const crStatus = o.custom_request_status || 'Pending Approval';
+                const crTags = hasCr ? (cr.tags || []).join(', ') : '';
+                const crInstr = hasCr ? (cr.instructions || '') : '';
+                const crFee = hasCr ? Number(cr.addon_fee || o.custom_request_fee || 0) : 0;
+                const crHtml = hasCr ? `
+                    <div style="margin-top:0.4rem; padding:0.6rem; border:1px solid rgba(198,167,122,0.25); border-radius:10px; background:rgba(198,167,122,0.06);">
+                        <div style="font-size:0.72rem; color:#C6A77A; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.25rem;">Custom Request</div>
+                        <div style="font-size:0.8rem; color:#F2ECE8;">${esc(crTags || 'Request')}</div>
+                        ${crInstr ? `<div style="font-size:0.78rem; color:#D8C9C2; margin-top:0.2rem;">"${esc(crInstr)}"</div>` : ''}
+                        ${crFee ? `<div style="font-size:0.75rem; color:#C6A77A; margin-top:0.2rem;">Add-on: ${money(crFee)}</div>` : ''}
+                        <div style="margin-top:0.45rem; display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                            <span class="status-badge ${crStatus === 'Accepted' ? 'active' : (crStatus === 'Declined' ? 'inactive' : 'pending')}">${esc(crStatus)}</span>
+                            <button class="btn-small" onclick="updateCustomRequest(${o.id}, 'Accept')">Accept</button>
+                            <button class="btn-small" onclick="updateCustomRequest(${o.id}, 'Counter')">Counter</button>
+                            <button class="btn-small" onclick="updateCustomRequest(${o.id}, 'Decline')">Decline</button>
+                        </div>
+                    </div>` : '<span style="color:#9C9296; font-size:0.8rem;">No custom request</span>';
+                return `
                 <tr>
                     <td>#${esc(o.order_code)}</td>
-                    <td>${esc(o.product_name || ('Product #' + o.product_id))}</td>
+                    <td>${esc(o.product_name || ('Product #' + o.product_id))}${crHtml}</td>
                     <td>${esc(o.buyer_name || 'Buyer')}</td>
                     <td>${money(o.amount)}</td>
                     <td><span class="status-badge pending">${esc(o.status)}</span></td>
@@ -159,7 +180,8 @@ async function loadOrders() {
                         <button class="btn-small btn-primary" onclick="updateOrderStatus(${o.id}, 'handed_over')">Handed over</button>
                         <button class="btn-small" onclick="updateOrderStatus(${o.id}, 'delivered')">Delivered</button>
                     </td>
-                </tr>`).join('')
+                </tr>`;
+            }).join('')
             : emptyRow(7, 'No orders yet.');
 
         const recent = document.getElementById('recentOrdersList');
@@ -288,3 +310,16 @@ function toggleSidebar(force) {
     if (overlay) overlay.classList.toggle('active', open);
 }
 window.toggleSidebar = toggleSidebar;
+
+async function updateCustomRequest(orderId, status) {
+    try {
+        await window.JurabAPI.request('/api/seller/orders/' + orderId + '/custom-request', {
+            method: 'POST',
+            headers: window.JurabAPI.authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ status })
+        });
+        loadOrders();
+    } catch (e) {
+        alert('Could not update custom request: ' + (e.message || 'please try again'));
+    }
+}

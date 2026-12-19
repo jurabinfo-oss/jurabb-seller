@@ -182,8 +182,33 @@ async function renderProducts() {
 }
 
 // ---------- Orders ----------
+function parseCustomRequest(o) {
+    let cr = o.custom_request_json;
+    if (!cr) return null;
+    if (typeof cr === 'string') {
+        try { cr = JSON.parse(cr); } catch (e) { return null; }
+    }
+    if (!cr || !cr.enabled) return null;
+    return cr;
+}
+
+function customRequestSummary(o) {
+    const cr = parseCustomRequest(o);
+    if (!cr) return '<span style="color:#9C9296;">None</span>';
+    const tags = (cr.tags || []).join(', ');
+    const status = o.custom_request_status || 'Pending Approval';
+    const fee = Number(cr.addon_fee || o.custom_request_fee || 0);
+    return `
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span class="status-badge ${status === 'Accepted' ? 'active' : (status === 'Declined' ? 'inactive' : 'pending')}">${escapeHtml(status)}</span>
+            <span style="font-size:0.78rem; color:#D8C9C2;">${escapeHtml(tags || 'Custom request')}</span>
+            ${fee ? `<span style="font-size:0.75rem; color:#C6A77A;">Add-on: ${money(fee)}</span>` : ''}
+        </div>`;
+}
+
 async function renderOrders() {
     const tbody = document.getElementById('ordersTableBody');
+    const cards = document.getElementById('ordersCards');
     if (!tbody) return;
     try {
         const data = await apiGet('/api/orders');
@@ -197,11 +222,47 @@ async function renderOrders() {
                     <td>${escapeHtml(o.buyer_name || 'Guest')}</td>
                     <td>${money(o.amount)}</td>
                     <td><span class="status-badge pending">${escapeHtml(o.status)}</span></td>
+                    <td>${customRequestSummary(o)}</td>
                     <td>${dateText(o.created_at)}</td>
                 </tr>`).join('')
-            : emptyRow(7, 'No orders yet.');
+            : emptyRow(8, 'No orders yet.');
+
+        if (cards) {
+            cards.innerHTML = orders.length ? orders.map(o => {
+                const cr = parseCustomRequest(o);
+                const crStatus = o.custom_request_status || 'Pending Approval';
+                const tags = cr ? (cr.tags || []).join(', ') : '';
+                const fee = cr ? Number(cr.addon_fee || o.custom_request_fee || 0) : 0;
+                return `
+                <div class="order-card-mobile">
+                    <div class="order-card-top">
+                        <div>
+                            <p class="order-card-id">#${escapeHtml(o.order_code)}</p>
+                            <p class="order-card-product">${escapeHtml(o.product_name || ('Product #' + o.product_id))}</p>
+                        </div>
+                        <span class="status-badge pending">${escapeHtml(o.status)}</span>
+                    </div>
+                    <div class="order-card-grid">
+                        <div><span class="label">Seller</span><span>${escapeHtml(o.seller_code || '-')}</span></div>
+                        <div><span class="label">Buyer</span><span>${escapeHtml(o.buyer_name || 'Guest')}</span></div>
+                        <div><span class="label">Amount</span><span>${money(o.amount)}</span></div>
+                        <div><span class="label">Date</span><span>${dateText(o.created_at)}</span></div>
+                    </div>
+                    <div class="order-card-cr">
+                        <span class="label">Custom Request</span>
+                        ${cr ? `
+                            <div class="order-card-cr-row">
+                                <span class="status-badge ${crStatus === 'Accepted' ? 'active' : (crStatus === 'Declined' ? 'inactive' : 'pending')}">${escapeHtml(crStatus)}</span>
+                                <span class="order-card-cr-text">${escapeHtml(tags || 'Custom request')}${fee ? ` · ${money(fee)}` : ''}</span>
+                            </div>
+                        ` : `<span style="color:#9C9296;">None</span>`}
+                    </div>
+                </div>`;
+            }).join('') : '<p class="empty-note">No orders yet.</p>';
+        }
     } catch (e) {
-        tbody.innerHTML = emptyRow(7, 'Could not load orders. Check backend connection.');
+        tbody.innerHTML = emptyRow(8, 'Could not load orders. Check backend connection.');
+        if (cards) cards.innerHTML = '<p class="empty-note">Could not load orders. Check backend connection.</p>';
     }
 }
 
@@ -253,9 +314,10 @@ function renderInviteRows(invites) {
     }
     tbody.innerHTML = invites.map(inv => {
         const link = getSellerInviteLink(inv.token);
-        const status = inv.status === 'active'
-            ? '<span class="status-badge active">Active</span>'
-            : `<span class="status-badge inactive">${escapeHtml(inv.status)}</span>`;
+        const rawStatus = (inv.status || 'pending').toLowerCase();
+        const label = rawStatus === 'active' ? 'Active' : rawStatus === 'used' ? 'Used' : rawStatus === 'revoked' ? 'Revoked' : rawStatus === 'pending' ? 'Pending' : inv.status;
+        const badgeClass = rawStatus === 'active' ? 'active' : rawStatus === 'pending' ? 'pending' : 'inactive';
+        const status = `<span class="status-badge ${badgeClass}">${escapeHtml(label)}</span>`;
         return `
             <tr>
                 <td>${dateText(inv.createdAt)}</td>
