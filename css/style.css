@@ -7,56 +7,69 @@
 }
 
 :root {
-    /* ---- Brand palette: sultry rose + warm white ---- */
-    --pink-blush: #f6dde6;     /* soft blush */
-    --pink-berry: #b83a5e;     /* deep rose */
-    --pink-berry-dark: #8f2446;
-    --cream: #ffffff;          /* clean white */
-    --ink: #2a1b20;            /* warm dark text */
-    --ink-deep: #fff8fa;       /* warm page tint */
-    --surface: #ffffff;        /* cards */
-    --surface-raised: #fffafb;
-    --surface-soft: #fff1f4;   /* blush tint */
-    --muted: #7a646b;
-    --line: #f0dce3;
-    --shadow: rgba(42, 27, 32, 0.08);
-    --shadow-strong: rgba(42, 27, 32, 0.14);
+    /* ---- Jurab dark moody luxury palette ---- */
+    --bg: #121011;
+    --surface: #1C181A;
+    --surface-raised: #221D1F;
+    --surface-soft: #181415;
+    --line: #2D2629;
+    --ink: #F2ECE8;
+    --muted: #9C9296;
+    --burgundy: #8A244B;
+    --burgundy-dark: #6E1C3B;
+    --gold: #C6A77A;
+    --cream: #F2ECE8;
 
     /* ---- Legacy aliases (keep existing styles working) ---- */
-    --primary-pink: var(--pink-berry);
-    --baby-pink: var(--pink-blush);
-    --shocking-pink: var(--pink-berry);
-    --hot-pink: var(--pink-blush);
-    --violet: var(--pink-berry-dark);
-    --light-violet: var(--pink-blush);
-    --accent-orange: var(--pink-berry);
+    --pink-blush: #3A2A30;
+    --pink-berry: var(--burgundy);
+    --pink-berry-dark: var(--burgundy-dark);
+    --ink-deep: var(--bg);
+    --primary-pink: var(--burgundy);
+    --baby-pink: #D8C9C2;
+    --shocking-pink: var(--burgundy);
+    --hot-pink: #3A2A30;
+    --violet: var(--burgundy-dark);
+    --light-violet: #3A2A30;
+    --accent-orange: var(--burgundy);
     --dark-bg: var(--surface);
-    --darker-bg: var(--ink-deep);
+    --darker-bg: var(--bg);
     --card-bg: var(--surface);
     --text-light: var(--ink);
     --text-gray: var(--muted);
     --border-color: var(--line);
-    --border-pink: var(--pink-berry);
-    --light-pink: var(--pink-blush);
-    --dark-pink: var(--pink-berry);
-    --success: #2f855a;
-    --warning: #b7791f;
-    --danger: #dc2626;
-    --info: #b83a5e;
+    --border-pink: var(--burgundy);
+    --light-pink: #3A2A30;
+    --dark-pink: var(--burgundy-dark);
+    --success: #7FAE8A;
+    --warning: #D4B06A;
+    --danger: #D46A6A;
+    --info: var(--burgundy);
+    --shadow: rgba(0, 0, 0, 0.28);
+    --shadow-strong: rgba(0, 0, 0, 0.45);
 
-    color-scheme: light;
-    accent-color: var(--pink-berry);
+    color-scheme: dark;
+    accent-color: var(--burgundy);
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(180deg, #fff7f9 0%, #ffffff 40%, #fff5f7 100%);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
     color: var(--text-light);
     line-height: 1.6;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, h5, h6,
+.hero-title,
+.section-title,
+.product-name,
+.modal-header h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.01em;
 }
 
 ::selection {
@@ -81,9 +94,9 @@ button:focus-visible {
     position: fixed;
     top: 0;
     width: 100%;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(18, 16, 17, 0.94);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
     z-index: 1000;
     border-bottom: 1px solid var(--border-color);
 }
@@ -102,16 +115,24 @@ button:focus-visible {
     flex-wrap: wrap;
 }
 
-.nav-logo h2 {
-    color: var(--pink-berry);
-    font-size: 1.8rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+.nav-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--ink);
+    flex-shrink: 0;
 }
-.brand-logo { display:flex; align-items:center; gap:0.55rem; }
-.brand-mark { display:inline-flex; align-items:center; justify-content:center; animation: jurabFloat 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(184,58,94,0.25)); }
+.brand-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    line-height: 1;
+}
+.brand-mark { display:inline-flex; align-items:center; justify-content:center; filter: drop-shadow(0 4px 14px rgba(198,167,122,0.12)); }
 .brand-mark svg { display:block; }
-@keyframes jurabFloat { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-2px) rotate(-6deg);} }
 
 .nav-logo i {
     color: var(--shocking-pink);
@@ -182,10 +203,16 @@ button:focus-visible {
 }
 
 /* Nav Actions */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
 }
 
 .cart-btn {
@@ -237,32 +264,39 @@ button:focus-visible {
 }
 
 .btn-login {
-    background: linear-gradient(135deg, var(--shocking-pink), var(--violet));
-    border: none;
-    color: var(--text-light);
-    padding: 0.5rem 1.5rem;
+    background: var(--burgundy);
+    border: 1px solid var(--burgundy);
+    color: #F2ECE8;
+    padding: 0.55rem 1.25rem;
     border-radius: 10px;
     cursor: pointer;
     font-weight: 600;
-    transition: all 0.2s ease;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .btn-login:hover {
-    opacity: 0.9;
+    background: #9A2A55;
 }
 
 /* Hamburger */
 .hamburger {
     display: none;
     cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.45rem 0.55rem;
+    line-height: 0;
 }
 
 .bar {
     display: block;
-    width: 25px;
-    height: 3px;
-    margin: 5px auto;
+    width: 20px;
+    height: 2px;
+    margin: 4px auto;
     background-color: var(--ink);
+    border-radius: 2px;
 }
 
 /* Hero Section */
@@ -291,7 +325,7 @@ button:focus-visible {
 }
 
 .gradient-text {
-    background: linear-gradient(90deg, var(--baby-pink), var(--shocking-pink));
+    background: linear-gradient(90deg, #D7BFA7, var(--gold));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -320,28 +354,29 @@ button:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.95rem;
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--shocking-pink), var(--violet));
-    color: var(--text-light);
-    border: none;
+    background: var(--burgundy);
+    color: #F2ECE8;
+    border: 1px solid var(--burgundy);
 }
 
 .btn-primary:hover {
-    opacity: 0.9;
+    background: #9A2A55;
 }
 
 .btn-secondary {
     background: transparent;
     color: var(--text-light);
-    border: 1px solid var(--shocking-pink);
+    border: 1px solid var(--line);
 }
 
 .btn-secondary:hover {
-    background: rgba(255, 20, 147, 0.1);
+    background: rgba(198, 167, 122, 0.08);
+    border-color: var(--gold);
 }
 
 .btn-full {
@@ -467,7 +502,7 @@ button:focus-visible {
     border-radius: 20px;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .filter-tab.active {
@@ -548,7 +583,7 @@ button:focus-visible {
     cursor: pointer;
     font-weight: 600;
     transition: all 0.3s ease;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .btn-add-cart:hover {
@@ -743,7 +778,7 @@ button:focus-visible {
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .login-tab.active {
@@ -762,7 +797,7 @@ button:focus-visible {
     border: 1px solid var(--border-color);
     border-radius: 10px;
     color: var(--ink);
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.95rem;
 }
 
@@ -868,7 +903,7 @@ button:focus-visible {
     border: 1px solid var(--border-color);
     border-radius: 10px;
     color: var(--ink);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.95rem;
     resize: vertical;
 }
@@ -952,22 +987,33 @@ button:focus-visible {
 }
 
 @media (max-width: 768px) {
+    .nav-container {
+        gap: 0.5rem;
+        flex-wrap: nowrap;
+    }
+
+    .brand-name {
+        font-size: 1.45rem;
+    }
+
     .hamburger {
-        display: block;
+        display: inline-block;
+        flex-shrink: 0;
     }
     
     .nav-menu {
         position: fixed;
         left: -100%;
-        top: 70px;
+        top: 72px;
         flex-direction: column;
-        background: var(--surface);
+        background: rgba(18, 16, 17, 0.98);
         width: 100%;
         text-align: center;
         transition: 0.3s;
         box-shadow: 0 10px 27px var(--shadow);
         padding: 2rem 0;
         border-bottom: 1px solid var(--border-color);
+        gap: 1.25rem;
     }
     
     .nav-menu.active {
@@ -975,8 +1021,16 @@ button:focus-visible {
     }
     
     .nav-actions {
-        flex-wrap: wrap;
-        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-login {
+        padding: 0.55rem 0.9rem;
+        font-size: 0.9rem;
+    }
+
+    .cart-btn {
+        padding: 0.5rem 0.8rem;
     }
     
     .cart-sidebar {
@@ -1000,11 +1054,11 @@ button:focus-visible {
     position: absolute;
     right: -10px;
     bottom: -10px;
-    background: rgba(255,255,255,0.85);
+    background: rgba(28, 24, 26, 0.92);
     border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 0.6rem 0.6rem 0.2rem;
-    box-shadow: 0 10px 24px rgba(184,58,94,0.18);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
     backdrop-filter: blur(6px);
     text-align: center;
 }

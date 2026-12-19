@@ -5,46 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Product Details - Jurab</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .product-detail-page { padding: 100px 2rem 60px; max-width: 1100px; margin: 0 auto; }
         .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
-        .detail-image { width: 100%; border-radius: 16px; border: 1px solid rgba(255,110,199,0.3); }
+        .detail-image { width: 100%; border-radius: 16px; border: 1px solid var(--border-color); background: #181415; }
         .detail-info { display: flex; flex-direction: column; gap: 1.5rem; }
-        .detail-category { color: var(--baby-pink); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em; }
+        .detail-category { color: var(--gold); text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.12em; font-weight: 600; }
         .detail-title { font-size: 2rem; font-weight: 700; }
-        .detail-price { font-size: 2rem; color: var(--shocking-pink); font-weight: 700; }
-        .seller-card { background: var(--card-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(255,110,199,0.2); display: flex; flex-direction: column; gap: 1rem; }
+        .detail-price { font-size: 2rem; color: var(--ink); font-weight: 700; }
+        .seller-card { background: var(--card-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1rem; }
         .seller-header { display: flex; align-items: center; gap: 1rem; }
-        .seller-avatar-detail { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--shocking-pink), var(--violet)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; overflow: hidden; }
+        .seller-avatar-detail { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #5A2238, #8A244B); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; overflow: hidden; color: #F2ECE8; }
         .seller-avatar-detail img { width: 100%; height: 100%; object-fit: cover; }
         .seller-meta { flex: 1; }
         .seller-username { font-weight: 600; font-size: 1.1rem; }
-        .seller-points { color: var(--baby-pink); font-size: 0.9rem; }
+        .seller-points { color: var(--muted); font-size: 0.9rem; }
         .seller-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .badge-pill { padding: 0.3rem 0.8rem; background: rgba(34, 197, 94, 0.15); color: #22c55e; border-radius: 20px; font-size: 0.8rem; }
+        .badge-pill { padding: 0.3rem 0.8rem; background: rgba(198, 167, 122, 0.12); color: #C6A77A; border: 1px solid rgba(198, 167, 122, 0.35); border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
         .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .info-item { background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,110,199,0.2); }
+        .info-item { background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color); }
         .info-label { color: var(--text-gray); font-size: 0.85rem; }
         .info-value { font-weight: 600; margin-top: 0.3rem; }
         .action-buttons { display: flex; flex-direction: column; gap: 0.8rem; }
         .btn-large { padding: 1rem; font-size: 1rem; justify-content: center; }
-        .back-link { color: var(--baby-pink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
-        .stock-info { background: rgba(37, 99, 235, 0.08); padding: 1rem; border-radius: 12px; border: 1px solid rgba(37, 99, 235, 0.25); text-align: center; color: var(--baby-pink); }
-        .buy-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; }
+        .back-link { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .back-link:hover { color: var(--ink); }
+        .stock-info { background: rgba(198, 167, 122, 0.08); padding: 1rem; border-radius: 12px; border: 1px solid rgba(198, 167, 122, 0.22); text-align: center; color: #D8C9C2; }
+        .buy-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; }
         .buy-modal.active { display: flex; }
-        .buy-modal-content { background: var(--dark-bg); border: 1px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; }
+        .buy-modal-content { background: #1C181A; border: 1px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; }
         .buy-modal-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
         .buy-modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-        .pfp-reveal { display: flex; align-items: center; gap: 1rem; background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,110,199,0.2); }
-        .pfp-reveal img, .pfp-reveal .placeholder-pfp { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--shocking-pink), var(--violet)); display: flex; align-items: center; justify-content: center; font-weight: 700; }
-        .review-section { margin-top: 2rem; background: var(--card-bg); border: 1px solid rgba(255,110,199,0.2); border-radius: 16px; padding: 1.5rem; }
+        .pfp-reveal { display: flex; align-items: center; gap: 1rem; background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        .pfp-reveal img, .pfp-reveal .placeholder-pfp { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #5A2238, #8A244B); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #F2ECE8; }
+        .review-section { margin-top: 2rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; }
         .review-list { display: flex; flex-direction: column; gap: 1rem; margin: 1rem 0; }
-        .review-item { padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 12px; }
-        .review-stars { color: #fbbf24; margin-bottom: 0.3rem; }
+        .review-item { padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-color); }
+        .review-stars { color: #C6A77A; margin-bottom: 0.3rem; }
         .review-form { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
-        .review-form select, .review-form textarea, .buy-modal-body input { width: 100%; padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-light); font-family: inherit; }
+        .review-form select, .review-form textarea, .buy-modal-body input { width: 100%; padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-color); background: #181415; color: var(--text-light); font-family: inherit; }
         @media (max-width: 968px) { .detail-grid { grid-template-columns: 1fr; gap: 2rem; } .info-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -52,16 +53,33 @@
     <header class="header">
         <nav class="navbar">
             <div class="nav-container">
-                <div class="nav-logo">
-                    <h2 class="brand-logo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jgx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e88aa3"/><stop offset="100%" stop-color="#b83a5e"/></linearGradient></defs><circle cx="16" cy="16" r="13" stroke="url(#jgx1)" stroke-width="2.5"/><path d="M19 9v10.5a3.5 3.5 0 1 1-3.5-3.5" stroke="url(#jgx2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Jurab <span class="brand-sock" aria-hidden="true"><svg viewBox="0 0 64 80" width="24" height="30" xmlns="http://www.w3.org/2000/svg"><g class="sock-bob"><rect x="14" y="6" width="22" height="16" rx="5" fill="#ffffff" stroke="#f0b7c8" stroke-width="2"/><path d="M16 22 L16 50 Q16 60 27 63 L44 67 Q52 69 53 61 Q54 53 46 50 L36 47 L36 22 Z" fill="#f3c1d1" stroke="#d45a7a" stroke-width="2"/><line x1="16" y1="29" x2="36" y2="29" stroke="#ffffff" stroke-width="2" opacity="0.9"/><line x1="16" y1="35" x2="36" y2="35" stroke="#ffffff" stroke-width="2" opacity="0.9"/></g></svg></span></h2>
-                </div>
+                <a class="nav-logo" href="../index.html" aria-label="Jurab home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="16" cy="16" r="12" stroke="#C6A77A" stroke-width="1.5"/>
+                            <path d="M18.5 9.5v9.2a3.1 3.1 0 1 1-2.4-3" stroke="#F2ECE8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="brand-name">Jurab</span>
+                </a>
                 <ul class="nav-menu">
                     <li class="nav-item"><a href="../index.html" class="nav-link">Home</a></li>
                     <li class="nav-item"><a href="../index.html#products" class="nav-link">Shop</a></li>
+                    <li class="nav-item"><a href="../index.html#about" class="nav-link">About</a></li>
                 </ul>
-                <div class="nav-actions">
-                    <button class="cart-btn" onclick="window.location.href='../index.html'"><i class="fas fa-shopping-bag"></i></button>
-                    <button class="btn-login" onclick="window.location.href='../index.html'">Login</button>
+                <div class="nav-right">
+                    <div class="nav-actions">
+                        <button class="cart-btn" onclick="window.location.href='../index.html'" aria-label="Open bag">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span class="cart-count">0</span>
+                        </button>
+                        <button class="btn-login" id="detailLoginBtn" onclick="handleDetailLoginClick()">Login</button>
+                    </div>
+                    <button class="hamburger" aria-label="Open menu" aria-expanded="false" type="button">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </button>
                 </div>
             </div>
         </nav>
@@ -209,7 +227,7 @@
         let currentProduct = null;
 
         const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
-        const NO_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#f3e6ec"/><text x="50%" y="50%" fill="#b23a63" font-family="sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>').replace(/'/g, '%27');
+        const NO_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#1C181A"/><text x="50%" y="50%" fill="#C6A77A" font-family="Georgia,serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>').replace(/'/g, '%27');
 
         function esc(value) {
             return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -417,7 +435,39 @@
             if (currentProduct && typeof addToCart === 'function') addToCart(currentProduct.id);
         }
 
-        document.addEventListener('DOMContentLoaded', loadProduct);
+        function handleDetailLoginClick() {
+            const token = localStorage.getItem('thriftloop_token');
+            const role = (localStorage.getItem('thriftloop_user_type') || '').toLowerCase();
+            if (token && role) {
+                if (role === 'seller') window.location.href = 'seller/seller.html';
+                else if (role === 'admin') window.location.href = 'admin/admin.html';
+                else window.location.href = 'customer/customer.html';
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
+        function setupDetailMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            if (hamburger && navMenu) {
+                hamburger.addEventListener('click', () => {
+                    const isOpen = navMenu.classList.toggle('active');
+                    hamburger.classList.toggle('active', isOpen);
+                    hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+            document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+                if (hamburger) { hamburger.classList.remove('active'); hamburger.setAttribute('aria-expanded', 'false'); }
+                if (navMenu) navMenu.classList.remove('active');
+            }));
+            const btn = document.getElementById('detailLoginBtn');
+            const token = localStorage.getItem('thriftloop_token');
+            const role = localStorage.getItem('thriftloop_user_type');
+            if (btn && token && role) btn.textContent = 'Dashboard';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { setupDetailMenu(); loadProduct(); });
     </script>
 </body>
 </html>

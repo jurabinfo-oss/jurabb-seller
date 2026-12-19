@@ -1,7 +1,7 @@
 // Jurab storefront — real backend data only (no generated/demo products)
 
 const NO_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#f3e6ec"/><text x="50%" y="50%" fill="#b23a63" font-family="sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#1C181A"/><text x="50%" y="50%" fill="#C6A77A" font-family="Georgia,serif" font-size="22" text-anchor="middle" dominant-baseline="middle">No image yet</text></svg>'
 ).replace(/'/g, '%27');
 
 let products = [];
@@ -26,8 +26,20 @@ function escapeAttr(value) {
 
 document.addEventListener('DOMContentLoaded', function () {
     setupMobileMenu();
+    syncAuthButton();
     loadProducts();
 });
+
+function syncAuthButton() {
+    const btn = document.querySelector('.btn-login');
+    if (!btn) return;
+    const token = localStorage.getItem('thriftloop_token');
+    const role = localStorage.getItem('thriftloop_user_type');
+    if (token && role) {
+        btn.textContent = 'Dashboard';
+        btn.title = 'Go to your dashboard';
+    }
+}
 
 async function loadProducts() {
     const grid = document.getElementById('productsGrid');
@@ -210,7 +222,7 @@ function openRazorpayCheckout(payment, contactOverride) {
                 contact: contactOverride || (checkoutPhone ? checkoutPhone.value : '') || user.phone || ''
             },
             notes: { checkout_ref: payment.checkout_ref || '' },
-            theme: { color: '#b23a63' },
+            theme: { color: '#8A244B' },
             handler: function (response) {
                 resolve(response);
             },
@@ -317,18 +329,28 @@ function setupMobileMenu() {
     const navMenu = document.querySelector('.nav-menu');
     if (hamburger && navMenu) {
         hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('active');
-            navMenu.classList.toggle('active');
+            const isOpen = navMenu.classList.toggle('active');
+            hamburger.classList.toggle('active', isOpen);
+            hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
     }
     document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
-        if (hamburger) hamburger.classList.remove('active');
+        if (hamburger) {
+            hamburger.classList.remove('active');
+            hamburger.setAttribute('aria-expanded', 'false');
+        }
         if (navMenu) navMenu.classList.remove('active');
     }));
 }
 
 // ---------- Login ----------
 function openLoginModal() {
+    const token = localStorage.getItem('thriftloop_token');
+    const role = localStorage.getItem('thriftloop_user_type');
+    if (token && role) {
+        redirectAfterLogin(role);
+        return;
+    }
     const modal = document.getElementById('loginModal');
     if (modal) modal.classList.add('active');
 }
@@ -377,8 +399,9 @@ function storeApiSession(data) {
 }
 
 function redirectAfterLogin(type) {
-    if (type === 'seller') window.location.href = 'pages/seller/seller.html';
-    else if (type === 'admin') window.location.href = 'pages/admin/admin.html';
+    const role = (type || '').toLowerCase();
+    if (role === 'seller') window.location.href = 'pages/seller/seller.html';
+    else if (role === 'admin') window.location.href = 'pages/admin/admin.html';
     else window.location.href = 'pages/customer/customer.html';
 }
 
@@ -403,8 +426,9 @@ async function handleLogin(e) {
         });
         closeLoginModal();
         storeApiSession(data);
-        localStorage.setItem('thriftloop_user_type', type);
-        redirectAfterLogin(type);
+        const role = (data && data.user && data.user.role) ? data.user.role : type;
+        localStorage.setItem('thriftloop_user_type', role);
+        redirectAfterLogin(role);
     } catch (err) {
         if (err.status) alert('Invalid ' + type + ' credentials. Check your email and password.');
         else alert('Backend unavailable. Please try again later.');
