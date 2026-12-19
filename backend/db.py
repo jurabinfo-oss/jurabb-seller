@@ -60,7 +60,7 @@ class CursorWrapper:
             if insert_match:
                 table = insert_match.group(1).lower()
                 # These tables do not have an `id` column.
-                if table not in {"sessions", "uploads"} and "RETURNING" not in sql.upper():
+                if table not in {"sessions", "uploads", "site_settings"} and "RETURNING" not in sql.upper():
                     sql = sql.rstrip().rstrip(";") + " RETURNING id"
                     needs_returning = True
             self._cursor.execute(sql, params)
