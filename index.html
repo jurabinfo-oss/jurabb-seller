@@ -3,216 +3,309 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jurab — Private Boutique</title>
+    <title>Jurab — Private Intimate Boutique</title>
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
 </head>
 <body>
-    <div class="intro-veil" id="introVeil" aria-hidden="true">
-        <div class="veil-panel veil-left"></div>
-        <div class="veil-panel veil-right"></div>
-        <div class="veil-mark">Jurab</div>
+    <!-- Announcement bar -->
+    <div class="announcement-bar">
+        <div class="container announcement-inner">
+            <span>Discreet packaging on every order</span>
+            <span class="announcement-sep" aria-hidden="true"></span>
+            <span>18+ only</span>
+        </div>
     </div>
-    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
     <!-- Header -->
-    <header class="header">
-        <nav class="navbar">
-            <div class="nav-container">
-                <a class="nav-logo" href="#home" aria-label="Jurab home">
-                    <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="16" cy="16" r="12" stroke="#C6A77A" stroke-width="1.5"/>
-                            <path d="M18.5 9.5v9.2a3.1 3.1 0 1 1-2.4-3" stroke="#F2ECE8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
-                    <span class="brand-name">Jurab</span>
-                </a>
-                <ul class="nav-menu">
-                    <li class="nav-item">
-                        <a href="#home" class="nav-link">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#products" class="nav-link">Shop</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#about" class="nav-link">About</a>
-                    </li>
+    <header class="header" id="siteHeader">
+        <div class="container nav-container">
+            <a class="nav-logo" href="#home" aria-label="Jurab home">
+                <span class="brand-name">Jurab</span>
+            </a>
+
+            <nav class="nav-center" aria-label="Primary">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#products" class="nav-link" data-nav-filter="socks">Socks</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="curated-pairs">Bras</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="essentials">Panties</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="all">New</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="private-drops">Sale</a></li>
                 </ul>
-                <div class="nav-right">
-                    <div class="nav-actions">
-                        <button class="cart-btn" onclick="toggleCart()" aria-label="Open bag">
-                            <i class="fas fa-shopping-bag"></i>
-                            <span class="cart-count">0</span>
-                        </button>
-                        <button class="btn-login" onclick="openLoginModal()">Login</button>
-                    </div>
-                    <button class="hamburger" aria-label="Open menu" aria-expanded="false" type="button">
-                        <span class="bar"></span>
-                        <span class="bar"></span>
-                        <span class="bar"></span>
+            </nav>
+
+            <div class="nav-right">
+                <label class="search-field" aria-label="Search products">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="search" id="productSearch" placeholder="Search" autocomplete="off">
+                </label>
+                <div class="nav-icons">
+                    <button class="icon-btn btn-login" id="accountBtn" onclick="openLoginModal()" aria-label="Account">
+                        <i class="ph ph-user"></i>
+                        <span class="icon-label" id="accountLabel">Login</span>
+                    </button>
+                    <button class="icon-btn" id="wishlistBtn" onclick="toggleWishlistDrawer()" aria-label="Wishlist">
+                        <i class="ph ph-heart"></i>
+                        <span class="icon-count" id="wishlistCount">0</span>
+                    </button>
+                    <button class="icon-btn" id="bagBtn" onclick="toggleCart()" aria-label="Bag">
+                        <i class="ph ph-shopping-bag"></i>
+                        <span class="icon-count cart-count" id="cartCountBadge">0</span>
+                    </button>
+                    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" type="button">
+                        <i class="ph ph-list"></i>
                     </button>
                 </div>
             </div>
-        </nav>
+        </div>
     </header>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero hero-cinematic">
-        <div class="hero-bg" aria-hidden="true">
-            <div class="hero-gradient"></div>
-            <div class="hero-silk hero-silk-a"></div>
-            <div class="hero-silk hero-silk-b"></div>
-            <div class="hero-silk hero-silk-c"></div>
-            <div class="hero-ripple"></div>
-            <canvas class="hero-particles" id="heroParticles"></canvas>
-            <div class="hero-vignette"></div>
+    <!-- Hero -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-banner">
+                <div class="hero-copy">
+                    <p class="eyebrow">The Private Edit</p>
+                    <h1 class="hero-title">Worn close.<br>Kept private.</h1>
+                    <p class="hero-subtitle">Pre-owned intimate wear from verified sellers, packed discreetly.</p>
+                    <a href="#products" class="btn btn-primary" onclick="filterProducts('socks')">Shop socks</a>
+                </div>
+                <div class="hero-media">
+                    <img src="https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=1200&h=1500&fit=crop&q=80" alt="Folded neutral socks on linen" class="hero-image">
+                </div>
+            </div>
         </div>
-        <div class="hero-inner">
-            <p class="section-kicker hero-kicker reveal-item">Private Boutique · 18+ Only</p>
-            <h1 class="hero-title" id="heroTitle" aria-label="A secret kept beautifully.">
-                <span class="hero-line"><span class="hero-word">A</span> <span class="hero-word">secret</span> <span class="hero-word">kept</span></span>
-                <span class="hero-line"><span class="hero-word hero-word-accent">beautifully.</span></span>
-            </h1>
-            <p class="hero-subtitle reveal-item">Pre-owned intimate wear, curated in private. Discreet. Sensual. One of one.</p>
-            <div class="hero-buttons reveal-item">
-                <a href="#products" class="btn btn-primary btn-glow" onclick="filterProducts('socks')">
-                    <span class="btn-glow-ring" aria-hidden="true"></span>
-                    <span class="btn-label">Enter the Collection</span>
+    </section>
+
+    <!-- Category pills -->
+    <section class="category-pills" aria-label="Quick categories">
+        <div class="container">
+            <div class="pills-row" id="categoryPills">
+                <button class="pill active" data-filter="all" onclick="filterProducts('all')">All</button>
+                <button class="pill" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
+                <button class="pill" data-filter="curated-pairs" onclick="filterProducts('curated-pairs')">Bras</button>
+                <button class="pill" data-filter="essentials" onclick="filterProducts('essentials')">Panties</button>
+                <button class="pill" data-filter="new-in" onclick="filterProducts('all')">New In</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop -->
+    <section id="products" class="shop-section">
+        <div class="container">
+            <div class="shop-top">
+                <div>
+                    <p class="eyebrow">Shop</p>
+                    <h2 class="section-title">The collection</h2>
+                </div>
+                <div class="shop-top-right">
+                    <p class="result-count"><span id="resultCount">0</span> items</p>
+                    <label class="sort-label">
+                        <span>Sort by</span>
+                        <select id="sortSelect" class="sort-select">
+                            <option value="featured">Featured</option>
+                            <option value="newest">Newest</option>
+                            <option value="price-low">Price: low to high</option>
+                            <option value="price-high">Price: high to low</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="shop-layout">
+                <aside class="filters-sidebar" aria-label="Filters">
+                    <div class="filters-head">
+                        <h3>Filters</h3>
+                        <button class="text-btn" id="clearFiltersBtn" type="button">Clear</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4 class="filter-title">Category</h4>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="all" checked> <span>All</span></label>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="socks"> <span>Socks</span></label>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="curated-pairs"> <span>Bras</span></label>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="essentials"> <span>Panties</span></label>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4 class="filter-title">Size</h4>
+                        <div class="size-options">
+                            <button type="button" class="size-btn" data-size="XS">XS</button>
+                            <button type="button" class="size-btn" data-size="S">S</button>
+                            <button type="button" class="size-btn" data-size="M">M</button>
+                            <button type="button" class="size-btn" data-size="L">L</button>
+                            <button type="button" class="size-btn" data-size="XL">XL</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4 class="filter-title">Color</h4>
+                        <div class="color-options" id="colorOptions">
+                            <button type="button" class="color-swatch" data-color="black" style="--swatch:#1c1517" aria-label="Black"></button>
+                            <button type="button" class="color-swatch" data-color="white" style="--swatch:#f2ece8" aria-label="White"></button>
+                            <button type="button" class="color-swatch" data-color="nude" style="--swatch:#d8c2b2" aria-label="Nude"></button>
+                            <button type="button" class="color-swatch" data-color="wine" style="--swatch:#6b1230" aria-label="Wine"></button>
+                            <button type="button" class="color-swatch" data-color="pink" style="--swatch:#dca7b2" aria-label="Pink"></button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title-row">
+                            <h4 class="filter-title">Price</h4>
+                            <span class="price-value" id="priceValue">Up to ₹5,000</span>
+                        </div>
+                        <input type="range" id="priceRange" min="0" max="5000" step="100" value="5000" class="price-slider">
+                        <div class="price-ends"><span>₹0</span><span>₹5,000</span></div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4 class="filter-title">Seller rating</h4>
+                        <label class="filter-option"><input type="radio" name="ratingFilter" value="all" checked> <span>All sellers</span></label>
+                        <label class="filter-option"><input type="radio" name="ratingFilter" value="4"> <span>4★ and up</span></label>
+                        <label class="filter-option"><input type="radio" name="ratingFilter" value="verified"> <span>Verified only</span></label>
+                    </div>
+                </aside>
+
+                <div class="shop-main">
+                    <!-- kept for JS compatibility -->
+                    <div id="filterTabs" class="sr-only" aria-hidden="true">
+                        <button class="filter-tab active" data-filter="all" onclick="filterProducts('all')">All</button>
+                        <button class="filter-tab" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
+                        <button class="filter-tab" data-filter="curated-pairs" onclick="filterProducts('curated-pairs')">Curated Pairs</button>
+                        <button class="filter-tab" data-filter="essentials" onclick="filterProducts('essentials')">Essentials</button>
+                        <button class="filter-tab" data-filter="private-drops" onclick="filterProducts('private-drops')">Private Drops</button>
+                    </div>
+                    <div id="categoryCards" class="sr-only" aria-hidden="true"></div>
+
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Products loaded by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Now -->
+    <section class="trending-section">
+        <div class="container">
+            <div class="section-head-row">
+                <div>
+                    <p class="eyebrow">Trending now</p>
+                    <h2 class="section-title">Shop by category</h2>
+                </div>
+            </div>
+            <div class="trending-grid">
+                <a class="trending-tile" href="#products" onclick="filterProducts('socks')">
+                    <div class="trending-media">
+                        <img src="https://images.unsplash.com/photo-1582966772680-860e372bb558?w=900&h=1200&fit=crop&q=80" alt="Socks">
+                    </div>
+                    <div class="trending-meta">
+                        <span class="trending-name">Socks</span>
+                        <span class="trending-link">Shop now</span>
+                    </div>
+                </a>
+                <a class="trending-tile" href="#products" onclick="filterProducts('curated-pairs')">
+                    <div class="trending-media">
+                        <img src="https://images.unsplash.com/photo-1606902965551-dce093cda6e7?w=900&h=1200&fit=crop&q=80" alt="Bras">
+                    </div>
+                    <div class="trending-meta">
+                        <span class="trending-name">Bras</span>
+                        <span class="trending-link">Coming soon</span>
+                    </div>
+                </a>
+                <a class="trending-tile" href="#products" onclick="filterProducts('essentials')">
+                    <div class="trending-media">
+                        <img src="https://images.unsplash.com/photo-1594223274512-ad4803739b7c?w=900&h=1200&fit=crop&q=80" alt="Panties">
+                    </div>
+                    <div class="trending-meta">
+                        <span class="trending-name">Panties</span>
+                        <span class="trending-link">Coming soon</span>
+                    </div>
+                </a>
+                <a class="trending-tile" href="#products" onclick="filterProducts('all')">
+                    <div class="trending-media">
+                        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&h=1200&fit=crop&q=80" alt="New in">
+                    </div>
+                    <div class="trending-meta">
+                        <span class="trending-name">New In</span>
+                        <span class="trending-link">Browse all</span>
+                    </div>
                 </a>
             </div>
-            <div class="hero-trust reveal-item">
-                <span><i class="fas fa-lock"></i> Discreet packaging</span>
-                <span><i class="fas fa-circle-check"></i> Verified sellers</span>
-                <span><i class="fas fa-eye-slash"></i> 18+ only</span>
-            </div>
-        </div>
-        <a class="hero-scroll" href="#products" aria-label="Scroll to collection">
-            <span>Scroll</span>
-            <span class="hero-scroll-line"></span>
-        </a>
-    </section>
-
-    <div class="marquee-strip" aria-hidden="true">
-        <div class="marquee-track">
-            <span>Discreet. Private. One of one.</span>
-            <span class="marquee-dot"></span>
-            <span>Pre-owned. Personal. Precious.</span>
-            <span class="marquee-dot"></span>
-            <span>Wrapped in secrecy.</span>
-            <span class="marquee-dot"></span>
-            <span>Discreet. Private. One of one.</span>
-            <span class="marquee-dot"></span>
-            <span>Pre-owned. Personal. Precious.</span>
-            <span class="marquee-dot"></span>
-            <span>Wrapped in secrecy.</span>
-            <span class="marquee-dot"></span>
-            <span>Discreet. Private. One of one.</span>
-            <span class="marquee-dot"></span>
-            <span>Pre-owned. Personal. Precious.</span>
-            <span class="marquee-dot"></span>
-            <span>Wrapped in secrecy.</span>
-        </div>
-    </div>
-
-    <!-- Categories -->
-    <section class="categories">
-        <div class="container">
-            <div class="section-head">
-                <p class="section-kicker">The Collection</p>
-                <h2 class="section-title">Shop by Category</h2>
-            </div>
-            <div class="categories-grid" id="categoryCards">
-                <button class="category-card" data-category-card="socks" onclick="filterProducts('socks')" type="button">
-                    <div class="category-media">
-                        <img src="images/socks.jpg" alt="Socks">
-                    </div>
-                    <div class="category-meta">
-                        <span class="category-name">Socks</span>
-                        <span class="category-sub">The first drop</span>
-                    </div>
-                </button>
-                <button class="category-card" data-category-card="curated-pairs" onclick="filterProducts('curated-pairs')" type="button">
-                    <div class="category-media">
-                        <img src="images/socks.jpg" alt="Curated Pairs">
-                    </div>
-                    <div class="category-meta">
-                        <span class="category-name">Curated Pairs</span>
-                        <span class="category-sub">Selected sets</span>
-                    </div>
-                </button>
-                <button class="category-card is-locked" data-category-card="essentials" type="button" aria-disabled="true">
-                    <div class="category-media">
-                        <img src="images/panties.jpg" alt="Essentials">
-                        <span class="category-lock"><i class="fas fa-lock"></i> Coming Soon</span>
-                    </div>
-                    <div class="category-meta">
-                        <span class="category-name">Essentials</span>
-                        <span class="category-sub">Coming soon</span>
-                    </div>
-                </button>
-                <button class="category-card is-locked" data-category-card="private-drops" type="button" aria-disabled="true">
-                    <div class="category-media">
-                        <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=500&h=700&fit=crop" alt="Private Drops">
-                        <span class="category-lock"><i class="fas fa-lock"></i> Coming Soon</span>
-                    </div>
-                    <div class="category-meta">
-                        <span class="category-name">Private Drops</span>
-                        <span class="category-sub">Private boutique</span>
-                    </div>
-                </button>
-            </div>
         </div>
     </section>
 
-    <!-- Products Section -->
-    <section id="products" class="products">
-        <div class="container">
-            <div class="products-header">
+    <!-- Trust strip -->
+    <section class="trust-strip">
+        <div class="container trust-grid">
+            <div class="trust-item">
+                <i class="ph ph-package"></i>
                 <div>
-                    <p class="section-kicker">Socks First</p>
-                    <h2 class="section-title">The Private Collection</h2>
-                </div>
-                <div class="filter-tabs" id="filterTabs">
-                    <button class="filter-tab" data-filter="all" onclick="filterProducts('all')">All</button>
-                    <button class="filter-tab active" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
-                    <button class="filter-tab" data-filter="curated-pairs" onclick="filterProducts('curated-pairs')">Curated Pairs</button>
-                    <button class="filter-tab is-locked" data-filter="essentials" onclick="filterProducts('essentials')" aria-disabled="true">Essentials <span class="tab-lock">Coming Soon</span></button>
-                    <button class="filter-tab is-locked" data-filter="private-drops" onclick="filterProducts('private-drops')" aria-disabled="true">Private Drops <span class="tab-lock">Coming Soon</span></button>
+                    <h3>Discreet shipping</h3>
+                    <p>Plain packaging, every time.</p>
                 </div>
             </div>
-            <p class="stock-note"><i class="fas fa-shield-alt"></i> Verified partners · Pre-owned personal pieces · Discreet packaging</p>
-            <div class="products-grid" id="productsGrid">
-                <!-- Products will be dynamically loaded -->
+            <div class="trust-item">
+                <i class="ph ph-arrow-counter-clockwise"></i>
+                <div>
+                    <h3>Final sale clarity</h3>
+                    <p>Pre-owned pieces sold as-is.</p>
+                </div>
+            </div>
+            <div class="trust-item">
+                <i class="ph ph-shield-check"></i>
+                <div>
+                    <h3>Verified sellers</h3>
+                    <p>Admin-reviewed seller profiles.</p>
+                </div>
+            </div>
+            <div class="trust-item">
+                <i class="ph ph-chat-circle-dots"></i>
+                <div>
+                    <h3>Support</h3>
+                    <p>Help with orders and delivery.</p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Cart Sidebar -->
-    <div id="cartSidebar" class="cart-sidebar">
+    <!-- Cart Drawer -->
+    <div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+    <aside id="cartSidebar" class="cart-sidebar" aria-label="Shopping bag">
         <div class="cart-header">
-            <h3>Shopping Bag</h3>
-            <button onclick="toggleCart()" class="close-cart"><i class="fas fa-times"></i></button>
+            <h3>Your bag</h3>
+            <button onclick="toggleCart()" class="close-cart" aria-label="Close bag"><i class="ph ph-x"></i></button>
         </div>
-        <div class="cart-items" id="cartItems">
-            <!-- Cart items -->
-        </div>
+        <div class="cart-items" id="cartItems"></div>
         <div class="cart-footer">
             <div class="cart-total">
-                <span>Total:</span>
+                <span>Total</span>
                 <span id="cartTotal">₹0</span>
             </div>
             <button class="btn btn-primary btn-full" onclick="checkout()">Checkout</button>
         </div>
-    </div>
-    <div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+    </aside>
+
+    <!-- Wishlist Drawer (simple) -->
+    <div id="wishlistOverlay" class="cart-overlay" onclick="toggleWishlistDrawer()"></div>
+    <aside id="wishlistSidebar" class="cart-sidebar" aria-label="Wishlist">
+        <div class="cart-header">
+            <h3>Wishlist</h3>
+            <button onclick="toggleWishlistDrawer()" class="close-cart" aria-label="Close wishlist"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="cart-items" id="wishlistItems">
+            <p class="empty-note">Your wishlist is empty.</p>
+        </div>
+    </aside>
 
     <!-- Login Modal -->
     <div id="loginModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Login to Jurab</h3>
-                <button onclick="closeLoginModal()" class="close-modal"><i class="fas fa-times"></i></button>
+                <h3>Sign in</h3>
+                <button onclick="closeLoginModal()" class="close-modal" aria-label="Close"><i class="ph ph-x"></i></button>
             </div>
             <div class="modal-body">
                 <div class="login-tabs">
@@ -223,17 +316,19 @@
                 <form id="loginForm" onsubmit="handleLogin(event)">
                     <input type="hidden" id="loginType" value="customer">
                     <div class="form-group">
-                        <input type="email" id="loginEmail" placeholder="Email" required>
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
                     </div>
                     <div class="form-group">
+                        <label for="loginPassword">Password</label>
                         <input type="password" id="loginPassword" placeholder="Password" required>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Login</button>
+                    <button type="submit" class="btn btn-primary btn-full">Sign in</button>
                 </form>
                 <p class="auth-links">
-                    <a href="pages/reset-password.html"><i class="fas fa-key"></i> Forgot password?</a>
+                    <a href="pages/reset-password.html">Forgot password?</a>
                 </p>
-                <p class="signup-link" id="signupHint">Buyers: <a href="#" onclick="openCustomerSignup(); return false;">Create account</a></p>
+                <p class="signup-link" id="signupHint">New customer? <a href="#" onclick="openCustomerSignup(); return false;">Create an account</a></p>
             </div>
         </div>
     </div>
@@ -242,8 +337,8 @@
     <div id="signupModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Create Buyer Account</h3>
-                <button onclick="closeSignupModal()" class="close-modal"><i class="fas fa-times"></i></button>
+                <h3>Create account</h3>
+                <button onclick="closeSignupModal()" class="close-modal" aria-label="Close"><i class="ph ph-x"></i></button>
             </div>
             <div class="modal-body">
                 <form id="signupForm" onsubmit="submitCustomerSignup(event)">
@@ -261,10 +356,10 @@
                     </div>
                     <div class="form-group">
                         <label for="signupPassword">Password</label>
-                        <input type="password" id="signupPassword" placeholder="Create a strong password" autocomplete="new-password" minlength="6" required>
+                        <input type="password" id="signupPassword" placeholder="Create a password" autocomplete="new-password" minlength="6" required>
                     </div>
                     <p class="auth-note">Your mobile number is only used for delivery updates and password recovery.</p>
-                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                    <button type="submit" class="btn btn-primary btn-full">Create account</button>
                 </form>
             </div>
         </div>
@@ -275,7 +370,7 @@
         <div class="modal-content modal-wide">
             <div class="modal-header">
                 <h3>Checkout</h3>
-                <button onclick="closeCheckoutModal()" class="close-modal"><i class="fas fa-times"></i></button>
+                <button onclick="closeCheckoutModal()" class="close-modal" aria-label="Close"><i class="ph ph-x"></i></button>
             </div>
             <div class="modal-body">
                 <div id="checkoutSummary" class="checkout-summary"></div>
@@ -300,9 +395,9 @@
                         <label for="checkoutNote">Delivery notes (optional)</label>
                         <textarea id="checkoutNote" rows="2" placeholder="Any delivery instructions..."></textarea>
                     </div>
-                    <p class="auth-note"><i class="fas fa-lock"></i> Online payments are processed securely by Razorpay. If online payment is not enabled, your order is placed as cash on delivery.</p>
+                    <p class="auth-note"><i class="ph ph-lock"></i> Online payments are processed securely by Razorpay. If online payment is not enabled, your order is placed as cash on delivery.</p>
                     <button type="submit" class="btn btn-primary btn-full" id="checkoutSubmitBtn">
-                        <i class="fas fa-lock"></i> Pay &amp; Place Order
+                        Pay &amp; place order
                     </button>
                 </form>
             </div>
@@ -312,31 +407,41 @@
     <!-- 18+ Gate Modal -->
     <div id="ageGateModal" class="age-gate" aria-hidden="true">
         <div class="age-gate-card" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
-            <p class="age-gate-kicker">Private Boutique</p>
-            <h2 id="ageGateTitle">18+ Private Boutique</h2>
-            <p class="age-gate-copy">This space features pre-owned personal pieces curated for adults. Please confirm you are 18 or older to enter.</p>
+            <p class="eyebrow">Private boutique</p>
+            <h2 id="ageGateTitle">18+ only</h2>
+            <p class="age-gate-copy">This shop includes pre-owned intimate pieces for adults. Please confirm you are 18 or older to enter.</p>
             <div class="age-gate-actions">
                 <button class="btn btn-primary" id="ageGateEnter" type="button">Enter</button>
                 <button class="btn btn-secondary age-gate-leave" id="ageGateLeave" type="button">Leave</button>
             </div>
-            <p class="age-gate-note">By entering, you confirm you are 18+ and understand items are sold as pre-owned, final-sale pieces.</p>
+            <p class="age-gate-note">By entering, you confirm you are 18+ and understand items are pre-owned and sold as-is.</p>
         </div>
     </div>
 
-    <!-- Footer / FAQ note -->
+    <!-- Footer -->
     <footer class="site-footer">
-        <div class="container footer-inner">
+        <div class="container footer-grid">
             <div class="footer-brand">
                 <span class="brand-name">Jurab</span>
-                <p class="footer-tagline">A private, socks-first boutique.</p>
+                <p class="footer-tagline">A private boutique for pre-owned intimate wear.</p>
             </div>
-            <div class="footer-note">
-                <p class="footer-note-title"><i class="fas fa-circle-info"></i> Discreet &amp; final sale</p>
-                <p>Items are pre-owned personal pieces sold as-is. Every order is packed in 100% discreet packaging. For hygiene and privacy, all sales are final.</p>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="#products" onclick="filterProducts('socks')">Socks</a>
+                <a href="#products" onclick="filterProducts('curated-pairs')">Bras</a>
+                <a href="#products" onclick="filterProducts('essentials')">Panties</a>
+                <a href="#products" onclick="filterProducts('all')">All items</a>
             </div>
-            <div class="footer-links">
-                <a href="#products">Shop</a>
+            <div class="footer-col">
+                <h4>Help</h4>
                 <a href="pages/reset-password.html">Account help</a>
+                <a href="#products">Delivery &amp; packaging</a>
+                <a href="#products">Final sale policy</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <p class="footer-note">Items are pre-owned personal pieces sold as-is. Orders are packed in plain, discreet packaging.</p>
+                <p class="footer-small">© 2026 Jurab</p>
             </div>
         </div>
     </footer>

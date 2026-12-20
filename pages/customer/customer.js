@@ -39,8 +39,13 @@ async function apiGet(path) {
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
-    if (!localStorage.getItem('thriftloop_token')) {
-        window.location.href = '../../index.html';
+    const token = localStorage.getItem('thriftloop_token');
+    const role = (localStorage.getItem('thriftloop_user_type') || '').toLowerCase();
+    if (!token) { window.location.href = '../../index.html'; return; }
+    if (role && role !== 'customer') {
+        if (role === 'seller') window.location.href = '../seller/seller.html';
+        else if (role === 'admin') window.location.href = '../admin/admin.html';
+        else window.location.href = '../../index.html';
         return;
     }
     try {

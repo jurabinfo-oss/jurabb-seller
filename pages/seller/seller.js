@@ -32,8 +32,14 @@ function emptyRow(cols, message) {
 }
 
 function requireSellerSession() {
-    if (!localStorage.getItem('thriftloop_token')) {
-        window.location.href = '../../index.html';
+    const token = localStorage.getItem('thriftloop_token');
+    const role = (localStorage.getItem('thriftloop_user_type') || '').toLowerCase();
+    if (!token) { window.location.href = '../../index.html'; return false; }
+    if (role !== 'seller') {
+        if (role === 'admin') window.location.href = '../admin/admin.html';
+        else if (role === 'seller') window.location.href = '../seller/seller.html';
+        else if (role === 'customer') window.location.href = '../customer/customer.html';
+        else window.location.href = '../../index.html';
         return false;
     }
     return true;

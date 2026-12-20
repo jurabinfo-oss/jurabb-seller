@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
     syncAuthButton();
     setupAgeGate();
     setupVisuals();
+    setupShopControls();
     loadStorefront();
 });
 
@@ -321,54 +322,119 @@ async function loadProducts() {
     }
 }
 
-function displayProducts() {
-    const grid = document.getElementById('productsGrid');
-    if (!grid) return;
+function getWishlist() {
+    try { return JSON.parse(localStorage.getItem('jurab_wishlist') || '[]'); } catch (e) { return []; }
+}
+function saveWishlist(items) { localStorage.setItem('jurab_wishlist', JSON.stringify(items)); }
+function isWishlisted(id) { return getWishlist().includes(String(id)); }
+function toggleWishlist(productId, ev) {
+    if (ev) ev.stopPropagation();
+    const id = String(productId);
+    const items = getWishlist();
+    const idx = items.indexOf(id);
+    if (idx >= 0) items.splice(idx, 1); else items.push(id);
+    saveWishlist(items);
+    updateWishlistCount();
+    displayProducts();
+    renderWishlistDrawer();
+}
+function updateWishlistCount() {
+    const el = document.getElementById('wishlistCount');
+    if (el) el.textContent = String(getWishlist().length);
+}
+function renderWishlistDrawer() {
+    const el = document.getElementById('wishlistItems');
+    if (!el) return;
+    const ids = getWishlist();
+    const items = products.filter(p => ids.includes(String(p.id)));
+    if (!items.length) { el.innerHTML = '<p class="empty-note">Your wishlist is empty.</p>'; return; }
+    el.innerHTML = items.map(product => `
+        <div class="cart-item">
+            <img src="${escapeAttr(imageUrl(product.image_path || product.image))}" alt="${escapeAttr(product.name)}" data-fallback="${NO_IMAGE}" onerror="this.onerror=null;this.src=this.dataset.fallback">
+            <div class="cart-item-info">
+                <div class="cart-item-name">${escapeAttr(product.name)}</div>
+                <div class="cart-item-price">${money(product.price)}</div>
+                <button class="remove-item" onclick="toggleWishlist('${product.id}')">Remove</button>
+            </div>
+        </div>`).join('');
+}
+function toggleWishlistDrawer() {
+    const drawer = document.getElementById('wishlistSidebar');
+    const overlay = document.getElementById('wishlistOverlay');
+    if (drawer) drawer.classList.toggle('active');
+    if (overlay) overlay.classList.toggle('active');
+    renderWishlistDrawer();
+}
 
+function displayLabel(category) {
+    const map = { socks: 'Socks', 'curated-pairs': 'Bras', essentials: 'Panties', 'private-drops': 'Private Drops', all: 'All' };
+    return map[category] || CATEGORY_LABELS[category] || category || 'Item';
+}
+
+function getFilteredProducts() {
     let list = products.slice();
     if (currentFilter && currentFilter !== 'all') {
         list = list.filter(p => (p.category || '').toLowerCase() === currentFilter);
     }
-    // Socks-first ordering when viewing All
-    if (currentFilter === 'all') {
+    const q = (document.getElementById('productSearch')?.value || '').trim().toLowerCase();
+    if (q) {
+        list = list.filter(p => `${p.name || ''} ${p.category || ''} ${(p.seller && p.seller.seller_code) || ''}`.toLowerCase().includes(q));
+    }
+    const maxPrice = Number(document.getElementById('priceRange')?.value || 5000);
+    list = list.filter(p => Number(p.price || 0) <= maxPrice);
+    const rating = (document.querySelector('input[name="ratingFilter"]:checked')?.value || 'all');
+    if (rating === 'verified') {
+        list = list.filter(p => (p.seller && p.seller.verification_status) === 'approved');
+    }
+    const sort = document.getElementById('sortSelect')?.value || 'featured';
+    if (sort === 'newest') list.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    if (sort === 'price-low') list.sort((a,b) => Number(a.price||0) - Number(b.price||0));
+    if (sort === 'price-high') list.sort((a,b) => Number(b.price||0) - Number(a.price||0));
+    if (sort === 'featured' && (currentFilter === 'all' || !currentFilter)) {
         list.sort((a, b) => {
             const as = (a.category || '').toLowerCase() === 'socks' ? 0 : 1;
             const bs = (b.category || '').toLowerCase() === 'socks' ? 0 : 1;
             return as - bs;
         });
     }
+    return list;
+}
+
+function displayProducts() {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    const list = getFilteredProducts();
+    const countEl = document.getElementById('resultCount');
+    if (countEl) countEl.textContent = String(list.length);
 
     if (!list.length) {
-        const label = CATEGORY_LABELS[currentFilter] || 'this category';
-        grid.innerHTML = `<p class="empty-products">No ${escapeAttr(label.toLowerCase())} listed yet. Check back soon.</p>`;
+        const label = displayLabel(currentFilter);
+        grid.innerHTML = `<p class="empty-products">No ${escapeAttr(label.toLowerCase())} items match these filters.</p>`;
         return;
     }
 
-    grid.innerHTML = list.map(product => {
+    grid.innerHTML = list.map((product, index) => {
         const category = (product.category || '').toLowerCase();
-        const categoryLabel = CATEGORY_LABELS[category] || (product.category || 'Collection');
-        const sellerCode = (product.seller && product.seller.seller_code) || 'Jurab Partner';
-        const isVerified = (product.seller && product.seller.verification_status) === 'approved';
-        const partnerBadge = isVerified
-            ? '<span class="verified-badge" title="Verified Partner"><i class="fas fa-circle-check"></i> Verified Partner</span>'
-            : '<span class="verified-badge partner-badge" title="Jurab Partner"><i class="fas fa-circle-check"></i> Partner</span>';
+        const categoryLabel = displayLabel(category);
+        const wished = isWishlisted(product.id);
+        const tag = category === 'socks' ? 'Popular' : 'New';
+        const dots = ['#1c1517', '#d8c2b2', '#6b1230'].map(c => `<span class="dot" style="--dot:${c}"></span>`).join('');
         return `
         <article class="product-card" onclick="viewProduct(${product.id})">
             <div class="product-media">
                 <img src="${escapeAttr(imageUrl(product.image_path || product.image))}" alt="${escapeAttr(product.name)}" class="product-image" loading="lazy" data-fallback="${NO_IMAGE}" onerror="this.onerror=null;this.src=this.dataset.fallback">
-                <span class="product-tag">Pre-loved • 1 of 1</span>
+                <span class="product-tag">${tag}</span>
+                <button class="wishlist-toggle ${wished ? 'active' : ''}" aria-label="Save to wishlist" onclick="toggleWishlist('${product.id}', event)">
+                    <i class="${wished ? 'ph-fill' : 'ph'} ph-heart"></i>
+                </button>
             </div>
             <div class="product-info">
                 <div class="product-meta-row">
-                    <span class="product-category">${escapeAttr(categoryLabel)}</span>
-                    ${partnerBadge}
+                    <h3 class="product-name">${escapeAttr(product.name)}</h3>
+                    <p class="product-price">${money(product.price)}</p>
                 </div>
-                <h3 class="product-name">${escapeAttr(product.name)}</h3>
-                <p class="product-price">${money(product.price)}</p>
-                <p class="product-seller">By ${escapeAttr(sellerCode)}</p>
-                <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${product.id})">
-                    <i class="fas fa-shopping-bag"></i> Add to Bag
-                </button>
+                <div class="product-swatches" aria-hidden="true">${dots}</div>
+                <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${product.id})">Add to bag</button>
             </div>
         </article>`;
     }).join('');
@@ -383,10 +449,15 @@ function filterProducts(category) {
     document.querySelectorAll('[data-filter]').forEach(tab => {
         tab.classList.toggle('active', tab.getAttribute('data-filter') === currentFilter);
     });
+    // sync sidebar radios
+    document.querySelectorAll('input[name="categoryFilter"]').forEach(r => { r.checked = r.value === currentFilter; });
+    // sync pills
+    document.querySelectorAll('.pill[data-filter]').forEach(p => { p.classList.toggle('active', p.getAttribute('data-filter') === currentFilter); });
     displayProducts();
     const productsSection = document.getElementById('products');
-    if (productsSection && window.event) {
-        productsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (productsSection && window.event && window.event.type === 'click') {
+        const y = productsSection.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }
 }
 
@@ -817,3 +888,61 @@ document.addEventListener('click', (e) => {
         if (modal && e.target === modal) modal.classList.remove('active');
     });
 });
+
+function setupShopControls() {
+    updateWishlistCount();
+    setupRevealOnScroll();
+    const search = document.getElementById('productSearch');
+    if (search) search.addEventListener('input', () => displayProducts());
+    const sort = document.getElementById('sortSelect');
+    if (sort) sort.addEventListener('change', () => displayProducts());
+    const price = document.getElementById('priceRange');
+    const priceValue = document.getElementById('priceValue');
+    if (price) {
+        const syncPrice = () => { if (priceValue) priceValue.textContent = `Up to ${money(price.value)}`; displayProducts(); };
+        price.addEventListener('input', syncPrice);
+        syncPrice();
+    }
+    document.querySelectorAll('input[name="categoryFilter"]').forEach(r => {
+        r.addEventListener('change', () => { if (r.checked) filterProducts(r.value); });
+    });
+    document.querySelectorAll('input[name="ratingFilter"]').forEach(r => {
+        r.addEventListener('change', () => displayProducts());
+    });
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.classList.toggle('active'));
+    });
+    document.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => btn.classList.toggle('active'));
+    });
+    const clear = document.getElementById('clearFiltersBtn');
+    if (clear) clear.addEventListener('click', () => {
+        const s = document.getElementById('productSearch'); if (s) s.value = '';
+        const sortEl = document.getElementById('sortSelect'); if (sortEl) sortEl.value = 'featured';
+        const pr = document.getElementById('priceRange'); if (pr) pr.value = 5000;
+        const pv = document.getElementById('priceValue'); if (pv) pv.textContent = 'Up to ₹5,000';
+        document.querySelectorAll('input[name="categoryFilter"]').forEach(r => { r.checked = r.value === 'all'; });
+        document.querySelectorAll('input[name="ratingFilter"]').forEach(r => { r.checked = r.value === 'all'; });
+        document.querySelectorAll('.size-btn.active,.color-swatch.active').forEach(el => el.classList.remove('active'));
+        filterProducts('all');
+    });
+    document.querySelectorAll('[data-nav-filter]').forEach(link => {
+        link.addEventListener('click', () => {
+            const key = link.getAttribute('data-nav-filter');
+            if (key) filterProducts(key);
+        });
+    });
+}
+
+function setupRevealOnScroll() {
+    const selectors = ['.hero-banner', '.category-pills', '.shop-top', '.filters-sidebar', '.trending-tile', '.trust-item', '.footer-grid'];
+    const els = selectors.flatMap(sel => Array.from(document.querySelectorAll(sel)));
+    els.forEach(el => el.classList.add('reveal-on-scroll'));
+    if (prefersReducedMotion()) { els.forEach(el => el.classList.add('is-visible')); return; }
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); obs.unobserve(entry.target); }
+        });
+    }, { threshold: 0.12 });
+    els.forEach(el => obs.observe(el));
+}
