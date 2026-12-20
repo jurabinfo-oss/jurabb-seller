@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jurab - Pre-Loved Women's Wear</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurab — Private Boutique</title>
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+    <div class="intro-veil" id="introVeil" aria-hidden="true">
+        <div class="veil-panel veil-left"></div>
+        <div class="veil-panel veil-right"></div>
+        <div class="veil-mark">Jurab</div>
+    </div>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
     <!-- Header -->
     <header class="header">
         <nav class="navbar">
@@ -52,23 +58,62 @@
     </header>
 
     <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-container">
-            <div class="hero-content">
-                <p class="section-kicker">Private Boutique · 18+</p>
-                <h1 class="hero-title">Socks, <span class="gradient-text">Curated</span> First.</h1>
-                <p class="hero-subtitle">A socks-first private collection of pre-owned personal pieces from verified partners. Discreet, intimate, one of one.</p>
-                <div class="hero-buttons">
-                    <a href="#products" class="btn btn-primary" onclick="filterProducts('socks')">Shop Socks <i class="fas fa-arrow-right"></i></a>
-                </div>
+    <section id="home" class="hero hero-cinematic">
+        <div class="hero-bg" aria-hidden="true">
+            <div class="hero-gradient"></div>
+            <div class="hero-silk hero-silk-a"></div>
+            <div class="hero-silk hero-silk-b"></div>
+            <div class="hero-silk hero-silk-c"></div>
+            <div class="hero-ripple"></div>
+            <canvas class="hero-particles" id="heroParticles"></canvas>
+            <div class="hero-vignette"></div>
+        </div>
+        <div class="hero-inner">
+            <p class="section-kicker hero-kicker reveal-item">Private Boutique · 18+ Only</p>
+            <h1 class="hero-title" id="heroTitle" aria-label="A secret kept beautifully.">
+                <span class="hero-line"><span class="hero-word">A</span> <span class="hero-word">secret</span> <span class="hero-word">kept</span></span>
+                <span class="hero-line"><span class="hero-word hero-word-accent">beautifully.</span></span>
+            </h1>
+            <p class="hero-subtitle reveal-item">Pre-owned intimate wear, curated in private. Discreet. Sensual. One of one.</p>
+            <div class="hero-buttons reveal-item">
+                <a href="#products" class="btn btn-primary btn-glow" onclick="filterProducts('socks')">
+                    <span class="btn-glow-ring" aria-hidden="true"></span>
+                    <span class="btn-label">Enter the Collection</span>
+                </a>
             </div>
-            <div class="hero-image">
-                <div class="hero-card">
-                    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=500&fit=crop" alt="Thrift fashion">
-                </div>
+            <div class="hero-trust reveal-item">
+                <span><i class="fas fa-lock"></i> Discreet packaging</span>
+                <span><i class="fas fa-circle-check"></i> Verified sellers</span>
+                <span><i class="fas fa-eye-slash"></i> 18+ only</span>
             </div>
         </div>
+        <a class="hero-scroll" href="#products" aria-label="Scroll to collection">
+            <span>Scroll</span>
+            <span class="hero-scroll-line"></span>
+        </a>
     </section>
+
+    <div class="marquee-strip" aria-hidden="true">
+        <div class="marquee-track">
+            <span>Discreet. Private. One of one.</span>
+            <span class="marquee-dot"></span>
+            <span>Pre-owned. Personal. Precious.</span>
+            <span class="marquee-dot"></span>
+            <span>Wrapped in secrecy.</span>
+            <span class="marquee-dot"></span>
+            <span>Discreet. Private. One of one.</span>
+            <span class="marquee-dot"></span>
+            <span>Pre-owned. Personal. Precious.</span>
+            <span class="marquee-dot"></span>
+            <span>Wrapped in secrecy.</span>
+            <span class="marquee-dot"></span>
+            <span>Discreet. Private. One of one.</span>
+            <span class="marquee-dot"></span>
+            <span>Pre-owned. Personal. Precious.</span>
+            <span class="marquee-dot"></span>
+            <span>Wrapped in secrecy.</span>
+        </div>
+    </div>
 
     <!-- Categories -->
     <section class="categories">

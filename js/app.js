@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupMobileMenu();
     syncAuthButton();
     setupAgeGate();
+    setupVisuals();
     loadStorefront();
 });
 
@@ -52,6 +53,157 @@ function syncAuthButton() {
         btn.textContent = 'Dashboard';
         btn.title = 'Go to your dashboard';
     }
+}
+
+function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function setupVisuals() {
+    setupIntroVeil();
+    setupHeaderScroll();
+    setupHeroReveal();
+    setupHeroParticles();
+    setupScrollReveal();
+    setupCursorGlow();
+}
+
+function setupIntroVeil() {
+    const veil = document.getElementById('introVeil');
+    if (!veil) return;
+    if (prefersReducedMotion()) { veil.classList.add('done'); return; }
+    requestAnimationFrame(() => {
+        veil.classList.add('open');
+        setTimeout(() => veil.classList.add('done'), 1900);
+    });
+}
+
+function setupHeaderScroll() {
+    const header = document.querySelector('.header');
+    if (!header) return;
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+function setupHeroReveal() {
+    const words = Array.from(document.querySelectorAll('.hero-word'));
+    const items = Array.from(document.querySelectorAll('.hero-kicker, .hero-subtitle, .hero-buttons, .hero-trust'));
+    if (prefersReducedMotion()) {
+        words.forEach(w => w.classList.add('revealed'));
+        items.forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
+        return;
+    }
+    words.forEach((word, i) => {
+        setTimeout(() => word.classList.add('revealed'), 500 + i * 180);
+    });
+    items.forEach((el, i) => {
+        setTimeout(() => {
+            el.style.transition = 'opacity 0.9s ease, transform 0.9s cubic-bezier(0.16,1,0.3,1)';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, 1100 + i * 180);
+    });
+}
+
+function setupHeroParticles() {
+    const canvas = document.getElementById('heroParticles');
+    if (!canvas || prefersReducedMotion()) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), particles = [], raf;
+    const count = () => Math.min(42, Math.max(22, Math.floor(window.innerWidth / 28)));
+
+    function resize() {
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function makeParticle() {
+        return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.6 + Math.random() * 2.2,
+            a: 0.08 + Math.random() * 0.22,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: -0.05 - Math.random() * 0.18,
+            phase: Math.random() * Math.PI * 2
+        };
+    }
+    function init() {
+        resize();
+        particles = Array.from({ length: count() }, makeParticle);
+    }
+    function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+            p.x += p.vx + Math.sin(t * 0.00025 + p.phase) * 0.08;
+            p.y += p.vy;
+            p.phase += 0.002;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            if (p.x < -10) p.x = w + 10;
+            if (p.x > w + 10) p.x = -10;
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(244, 199, 207, ${p.a})`;
+            ctx.shadowColor = 'rgba(255, 140, 170, 0.35)';
+            ctx.shadowBlur = 10;
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        raf = requestAnimationFrame(draw);
+    }
+    init();
+    raf = requestAnimationFrame(draw);
+    window.addEventListener('resize', () => { resize(); }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
+        else if (!document.hidden && !raf) { raf = requestAnimationFrame(draw); }
+    });
+}
+
+function setupScrollReveal() {
+    const targets = [
+        ...document.querySelectorAll('.category-card'),
+        ...document.querySelectorAll('.section-head'),
+        ...document.querySelectorAll('.products-header'),
+        ...document.querySelectorAll('.stock-note'),
+        ...document.querySelectorAll('.footer-inner')
+    ];
+    targets.forEach(el => el.classList.add('reveal-on-scroll'));
+    if (prefersReducedMotion()) {
+        targets.forEach(el => el.classList.add('is-visible'));
+        return;
+    }
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(el => obs.observe(el));
+}
+
+function setupCursorGlow() {
+    const glow = document.getElementById('cursorGlow');
+    if (!glow) return;
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer || prefersReducedMotion()) return;
+    let x = 0, y = 0, tx = 0, ty = 0, raf = null;
+    function loop() {
+        tx += (x - tx) * 0.12;
+        ty += (y - ty) * 0.12;
+        glow.style.left = tx + 'px';
+        glow.style.top = ty + 'px';
+        raf = requestAnimationFrame(loop);
+    }
+    window.addEventListener('mousemove', (e) => {
+        x = e.clientX; y = e.clientY;
+        glow.classList.add('visible');
+        if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => glow.classList.remove('visible'));
 }
 
 function setupAgeGate() {
@@ -244,8 +396,34 @@ function addToCart(productId) {
     const existing = cart.find(item => item.id === productId);
     if (existing) existing.quantity += 1;
     else cart.push({ ...product, quantity: 1 });
+    animateAddToBag();
     updateCart();
     toggleCart();
+}
+
+function animateAddToBag(sourceEvent) {
+    const btn = (sourceEvent && sourceEvent.target && sourceEvent.target.closest('.btn-add-cart')) || (window.event && window.event.target && window.event.target.closest('.btn-add-cart'));
+    if (!btn || prefersReducedMotion()) return;
+    btn.classList.remove('just-added');
+    // force reflow
+    void btn.offsetWidth;
+    btn.classList.add('just-added');
+    const rect = btn.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 2;
+    for (let i = 0; i < 10; i++) {
+        const p = document.createElement('span');
+        p.className = 'bag-burst';
+        const angle = (Math.PI * 2 * i) / 10;
+        const dist = 18 + Math.random() * 26;
+        p.style.left = originX + 'px';
+        p.style.top = originY + 'px';
+        p.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--by', Math.sin(angle) * dist + 'px');
+        p.style.background = i % 2 === 0 ? '#ff4f86' : '#f4c7cf';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 800);
+    }
 }
 
 function updateCart() {
