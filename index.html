@@ -29,10 +29,8 @@
             <nav class="nav-center" aria-label="Primary">
                 <ul class="nav-menu" id="navMenu">
                     <li><a href="#products" class="nav-link" data-nav-filter="socks">Socks</a></li>
-                    <li><a href="#products" class="nav-link" data-nav-filter="curated-pairs">Bras</a></li>
-                    <li><a href="#products" class="nav-link" data-nav-filter="essentials">Panties</a></li>
-                    <li><a href="#products" class="nav-link" data-nav-filter="all">New</a></li>
-                    <li><a href="#products" class="nav-link" data-nav-filter="private-drops">Sale</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="all">All</a></li>
+                    <li><a href="#products" class="nav-link" data-nav-filter="all">New In</a></li>
                 </ul>
             </nav>
 
@@ -83,11 +81,9 @@
     <section class="category-pills" aria-label="Quick categories">
         <div class="container">
             <div class="pills-row" id="categoryPills">
-                <button class="pill active" data-filter="all" onclick="filterProducts('all')">All</button>
-                <button class="pill" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
-                <button class="pill" data-filter="curated-pairs" onclick="filterProducts('curated-pairs')">Bras</button>
-                <button class="pill" data-filter="essentials" onclick="filterProducts('essentials')">Panties</button>
-                <button class="pill" data-filter="new-in" onclick="filterProducts('all')">New In</button>
+                <button class="pill" data-filter="all" onclick="filterProducts('all')">All</button>
+                <button class="pill active" data-filter="socks" onclick="filterProducts('socks')">Socks</button>
+                <button class="pill" data-filter="socks" onclick="filterProducts('socks')">New In</button>
             </div>
         </div>
     </section>
@@ -123,10 +119,8 @@
 
                     <div class="filter-group">
                         <h4 class="filter-title">Category</h4>
-                        <label class="filter-option"><input type="radio" name="categoryFilter" value="all" checked> <span>All</span></label>
-                        <label class="filter-option"><input type="radio" name="categoryFilter" value="socks"> <span>Socks</span></label>
-                        <label class="filter-option"><input type="radio" name="categoryFilter" value="curated-pairs"> <span>Bras</span></label>
-                        <label class="filter-option"><input type="radio" name="categoryFilter" value="essentials"> <span>Panties</span></label>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="all"> <span>All</span></label>
+                        <label class="filter-option"><input type="radio" name="categoryFilter" value="socks" checked> <span>Socks</span></label>
                     </div>
 
                     <div class="filter-group">
@@ -196,7 +190,7 @@
                     <h2 class="section-title">Shop by category</h2>
                 </div>
             </div>
-            <div class="trending-grid">
+            <div class="trending-grid" style="grid-template-columns: repeat(2, minmax(0,1fr));">
                 <a class="trending-tile" href="#products" onclick="filterProducts('socks')">
                     <div class="trending-media">
                         <img src="https://images.unsplash.com/photo-1582966772680-860e372bb558?w=900&h=1200&fit=crop&q=80" alt="Socks">
@@ -204,24 +198,6 @@
                     <div class="trending-meta">
                         <span class="trending-name">Socks</span>
                         <span class="trending-link">Shop now</span>
-                    </div>
-                </a>
-                <a class="trending-tile" href="#products" onclick="filterProducts('curated-pairs')">
-                    <div class="trending-media">
-                        <img src="https://images.unsplash.com/photo-1606902965551-dce093cda6e7?w=900&h=1200&fit=crop&q=80" alt="Bras">
-                    </div>
-                    <div class="trending-meta">
-                        <span class="trending-name">Bras</span>
-                        <span class="trending-link">Coming soon</span>
-                    </div>
-                </a>
-                <a class="trending-tile" href="#products" onclick="filterProducts('essentials')">
-                    <div class="trending-media">
-                        <img src="https://images.unsplash.com/photo-1594223274512-ad4803739b7c?w=900&h=1200&fit=crop&q=80" alt="Panties">
-                    </div>
-                    <div class="trending-meta">
-                        <span class="trending-name">Panties</span>
-                        <span class="trending-link">Coming soon</span>
                     </div>
                 </a>
                 <a class="trending-tile" href="#products" onclick="filterProducts('all')">
@@ -428,8 +404,6 @@
             <div class="footer-col">
                 <h4>Shop</h4>
                 <a href="#products" onclick="filterProducts('socks')">Socks</a>
-                <a href="#products" onclick="filterProducts('curated-pairs')">Bras</a>
-                <a href="#products" onclick="filterProducts('essentials')">Panties</a>
                 <a href="#products" onclick="filterProducts('all')">All items</a>
             </div>
             <div class="footer-col">

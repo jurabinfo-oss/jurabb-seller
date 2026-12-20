@@ -367,7 +367,7 @@ function toggleWishlistDrawer() {
 }
 
 function displayLabel(category) {
-    const map = { socks: 'Socks', 'curated-pairs': 'Bras', essentials: 'Panties', 'private-drops': 'Private Drops', all: 'All' };
+    const map = { socks: 'Socks', 'curated-pairs': 'Curated Pairs', essentials: 'Essentials', 'private-drops': 'Private Drops', all: 'All' };
     return map[category] || CATEGORY_LABELS[category] || category || 'Item';
 }
 
