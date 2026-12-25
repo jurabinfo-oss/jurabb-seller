@@ -40,10 +40,10 @@
                     <input type="search" id="productSearch" placeholder="Search" autocomplete="off">
                 </label>
                 <div class="nav-icons">
-                    <button class="icon-btn btn-login" id="accountBtn" onclick="openLoginModal()" aria-label="Account">
+                    <a class="icon-btn btn-login" id="accountBtn" href="account/" aria-label="Account">
                         <i class="ph ph-user"></i>
-                        <span class="icon-label" id="accountLabel">Login</span>
-                    </button>
+                        <span class="icon-label" id="accountLabel">Account</span>
+                    </a>
                     <button class="icon-btn" id="wishlistBtn" onclick="toggleWishlistDrawer()" aria-label="Wishlist">
                         <i class="ph ph-heart"></i>
                         <span class="icon-count" id="wishlistCount">0</span>
@@ -275,71 +275,6 @@
             <p class="empty-note">Your wishlist is empty.</p>
         </div>
     </aside>
-
-    <!-- Login Modal -->
-    <div id="loginModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Sign in</h3>
-                <button onclick="closeLoginModal()" class="close-modal" aria-label="Close"><i class="ph ph-x"></i></button>
-            </div>
-            <div class="modal-body">
-                <div class="login-tabs">
-                    <button class="login-tab active" onclick="switchLoginTab('customer')">Customer</button>
-                    <button class="login-tab" onclick="switchLoginTab('seller')">Seller</button>
-                    <button class="login-tab" onclick="switchLoginTab('admin')">Admin</button>
-                </div>
-                <form id="loginForm" onsubmit="handleLogin(event)">
-                    <input type="hidden" id="loginType" value="customer">
-                    <div class="form-group">
-                        <label for="loginEmail">Email</label>
-                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" placeholder="Password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-full">Sign in</button>
-                </form>
-                <p class="auth-links">
-                    <a href="pages/reset-password.html">Forgot password?</a>
-                </p>
-                <p class="signup-link" id="signupHint">New customer? <a href="#" onclick="openCustomerSignup(); return false;">Create an account</a></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Buyer Signup Modal -->
-    <div id="signupModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Create account</h3>
-                <button onclick="closeSignupModal()" class="close-modal" aria-label="Close"><i class="ph ph-x"></i></button>
-            </div>
-            <div class="modal-body">
-                <form id="signupForm" onsubmit="submitCustomerSignup(event)">
-                    <div class="form-group">
-                        <label for="signupName">Full name</label>
-                        <input type="text" id="signupName" placeholder="Your name" autocomplete="name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signupEmail">Email</label>
-                        <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signupPhone">Mobile number</label>
-                        <input type="tel" id="signupPhone" placeholder="+91 XXXXX XXXXX" autocomplete="tel" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signupPassword">Password</label>
-                        <input type="password" id="signupPassword" placeholder="Create a password" autocomplete="new-password" minlength="6" required>
-                    </div>
-                    <p class="auth-note">Your mobile number is only used for delivery updates and password recovery.</p>
-                    <button type="submit" class="btn btn-primary btn-full">Create account</button>
-                </form>
-            </div>
-        </div>
-    </div>
 
     <!-- Checkout Modal -->
     <div id="checkoutModal" class="modal">

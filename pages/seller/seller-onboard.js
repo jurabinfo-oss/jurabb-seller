@@ -135,7 +135,7 @@ async function completeSignup() {
         localStorage.setItem('thriftloop_current_user', JSON.stringify(normalizeSellerUserFromApi(data.user)));
         localStorage.setItem('thriftloop_user_type', 'seller');
         alert('Seller account created successfully!\nYou will hand over orders at your nearby handover address. Jurab will deliver to customers.\nRedirecting to Seller Dashboard...');
-        window.location.href = 'seller.html';
+        window.location.href = '/seller/dashboard/';
     } catch (e) {
         alert('Could not reach the backend. Please try again once it is reachable.');
     }

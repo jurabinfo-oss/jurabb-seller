@@ -20,6 +20,20 @@ let cart = [];
 let currentFilter = 'socks';
 let siteSettings = null;
 
+function loadCart() {
+    try {
+        const raw = localStorage.getItem('thriftloop_cart');
+        cart = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(cart)) cart = [];
+    } catch (e) {
+        cart = [];
+    }
+}
+
+function saveCart() {
+    localStorage.setItem('thriftloop_cart', JSON.stringify(cart));
+}
+
 const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
 
 function imageUrl(path) {
@@ -36,23 +50,48 @@ function escapeAttr(value) {
     return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function maybeResumeCheckout() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === '1') {
+        params.delete('checkout');
+        const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+        window.history.replaceState({}, '', newUrl);
+        if (cart.length && localStorage.getItem('thriftloop_token') && localStorage.getItem('thriftloop_user_type') === 'customer') {
+            setTimeout(() => checkout(), 300);
+        }
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+    loadCart();
     setupMobileMenu();
     syncAuthButton();
     setupAgeGate();
     setupVisuals();
     setupShopControls();
     loadStorefront();
+    updateCart();
+    maybeResumeCheckout();
 });
 
 function syncAuthButton() {
-    const btn = document.querySelector('.btn-login');
+    const btn = document.getElementById('accountBtn');
     if (!btn) return;
     const token = localStorage.getItem('thriftloop_token');
-    const role = localStorage.getItem('thriftloop_user_type');
-    if (token && role) {
-        btn.textContent = 'Dashboard';
-        btn.title = 'Go to your dashboard';
+    const role = (localStorage.getItem('thriftloop_user_type') || '').toLowerCase();
+    const label = btn.querySelector('.icon-label');
+    if (token && role === 'customer') {
+        btn.setAttribute('href', 'account/');
+        if (label) label.textContent = 'My Account';
+    } else if (token && role === 'seller') {
+        btn.setAttribute('href', 'seller/dashboard/');
+        if (label) label.textContent = 'Seller';
+    } else if (token && role === 'admin') {
+        btn.setAttribute('href', 'admin/dashboard/');
+        if (label) label.textContent = 'Admin';
+    } else {
+        btn.setAttribute('href', 'account/');
+        if (label) label.textContent = 'Account';
     }
 }
 
@@ -498,6 +537,7 @@ function animateAddToBag(sourceEvent) {
 }
 
 function updateCart() {
+    saveCart();
     const items = document.getElementById('cartItems');
     const count = document.querySelector('.cart-count');
     const total = document.getElementById('cartTotal');
@@ -563,8 +603,8 @@ function checkout() {
         return;
     }
     if (!localStorage.getItem('thriftloop_token') || localStorage.getItem('thriftloop_user_type') !== 'customer') {
-        alert('Please login as a buyer before placing an order.');
-        openLoginModal();
+        alert('Please sign in to your customer account to place an order.');
+        window.location.href = 'account/?next=checkout';
         return;
     }
 
@@ -742,148 +782,19 @@ function setupMobileMenu() {
     }));
 }
 
-// ---------- Login ----------
-function openLoginModal() {
-    const token = localStorage.getItem('thriftloop_token');
-    const role = localStorage.getItem('thriftloop_user_type');
-    if (token && role) {
-        redirectAfterLogin(role);
-        return;
-    }
-    const modal = document.getElementById('loginModal');
-    if (modal) modal.classList.add('active');
-}
-
-function closeLoginModal() {
-    const modal = document.getElementById('loginModal');
-    if (modal) modal.classList.remove('active');
-}
-
-function switchLoginTab(type) {
-    const hidden = document.getElementById('loginType');
-    if (hidden) hidden.value = type;
-    document.querySelectorAll('.login-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.textContent.trim().toLowerCase() === type);
-    });
-    const hint = document.getElementById('signupHint');
-    if (hint) hint.style.display = type === 'customer' ? 'block' : 'none';
-}
-
-function normalizeSellerUser(apiUser) {
-    const sp = apiUser.seller_profile || {};
-    const photo = sp.photo_path ? imageUrl(sp.photo_path) : null;
-    return {
-        id: sp.seller_code || ('SELL-' + apiUser.id),
-        email: apiUser.email,
-        fullName: sp.full_name || apiUser.name || '',
-        displayName: sp.full_name || apiUser.name || 'Seller',
-        phone: sp.phone || '',
-        city: sp.city || '',
-        nationality: sp.nationality || '',
-        handoverAddress: sp.handover_address || '',
-        pfpChoice: photo ? 'upload' : 'none',
-        pfpImage: photo,
-        role: 'seller',
-        verificationStatus: sp.verification_status || 'pending',
-        createdAt: sp.created_at || apiUser.created_at
-    };
-}
+// ---------- Customer account routing ----------
+// Public storefront no longer exposes admin/seller login. Customer auth lives at /account/.
 
 function storeApiSession(data) {
     if (data && data.token) localStorage.setItem('thriftloop_token', data.token);
     if (data && data.user) {
-        const toStore = data.user.role === 'seller' ? normalizeSellerUser(data.user) : data.user;
-        localStorage.setItem('thriftloop_current_user', JSON.stringify(toStore));
-    }
-}
-
-function redirectAfterLogin(type) {
-    const role = (type || '').toLowerCase();
-    if (role === 'seller') window.location.href = 'pages/seller/seller.html';
-    else if (role === 'admin') window.location.href = 'pages/admin/admin.html';
-    else window.location.href = 'pages/customer/customer.html';
-}
-
-async function handleLogin(e) {
-    e.preventDefault();
-    const type = document.getElementById('loginType').value;
-    const emailInput = document.getElementById('loginEmail');
-    const passwordInput = document.getElementById('loginPassword');
-    const email = emailInput ? emailInput.value.trim() : '';
-    const password = passwordInput ? passwordInput.value : '';
-
-    if (!window.JurabAPI) {
-        alert('Backend connection is not configured. Please try again later.');
-        return;
-    }
-
-    try {
-        const data = await JurabAPI.request('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, role: type })
-        });
-        closeLoginModal();
-        storeApiSession(data);
-        const role = (data && data.user && data.user.role) ? data.user.role : type;
-        localStorage.setItem('thriftloop_user_type', role);
-        redirectAfterLogin(role);
-    } catch (err) {
-        if (err.status) alert('Invalid ' + type + ' credentials. Check your email and password.');
-        else alert('Backend unavailable. Please try again later.');
-        openLoginModal();
-        switchLoginTab(type);
-        if (emailInput) emailInput.value = email;
-    }
-}
-
-function openCustomerSignup() {
-    closeLoginModal();
-    const modal = document.getElementById('signupModal');
-    if (modal) modal.classList.add('active');
-    if (window.initPasswordToggles) window.initPasswordToggles(document.getElementById('signupModal'));
-}
-
-function closeSignupModal() {
-    const modal = document.getElementById('signupModal');
-    if (modal) modal.classList.remove('active');
-}
-
-async function submitCustomerSignup(e) {
-    e.preventDefault();
-    const name = document.getElementById('signupName').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const phone = document.getElementById('signupPhone').value.trim();
-    const password = document.getElementById('signupPassword').value;
-
-    if (!name || !email || !phone || !password) {
-        alert('Please fill all fields.');
-        return;
-    }
-    if (password.length < 6) {
-        alert('Password must be at least 6 characters.');
-        return;
-    }
-
-    try {
-        const data = await JurabAPI.request('/api/auth/register-customer', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, name, phone })
-        });
-        storeApiSession(data);
-        localStorage.setItem('thriftloop_user_type', 'customer');
-        closeSignupModal();
-        alert('Buyer account created! You are now logged in.');
-        window.location.href = 'pages/customer/customer.html';
-    } catch (err) {
-        if (err.status) alert('Could not create account: ' + (err.message || 'email may already be used'));
-        else alert('Backend unavailable. Please try again later.');
+        localStorage.setItem('thriftloop_current_user', JSON.stringify(data.user));
+        localStorage.setItem('thriftloop_user_type', data.user.role || 'customer');
     }
 }
 
 document.addEventListener('click', (e) => {
-    ['loginModal', 'signupModal', 'checkoutModal'].forEach(id => {
+    ['checkoutModal'].forEach(id => {
         const modal = document.getElementById(id);
         if (modal && e.target === modal) modal.classList.remove('active');
     });

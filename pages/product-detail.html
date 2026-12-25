@@ -442,8 +442,9 @@
         async function confirmPurchase() {
             if (!currentProduct) return;
             if (!localStorage.getItem('thriftloop_token') || localStorage.getItem('thriftloop_user_type') !== 'customer') {
-                alert('Please login as a buyer before placing an order.');
-                window.location.href = '../index.html';
+                alert('Please sign in to your customer account to place an order.');
+                sessionStorage.setItem('jurab_return_to', window.location.href);
+                window.location.href = '../account/?next=return';
                 return;
             }
             const address = document.getElementById('deliveryAddress').value.trim();

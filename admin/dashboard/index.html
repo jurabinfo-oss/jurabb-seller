@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Jurab</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../pages/seller/seller.css">
+    <link rel="stylesheet" href="../../pages/admin/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="mobile-topbar">
+            <a class="nav-logo" href="../../index.html" aria-label="Jurab home" style="text-decoration:none;">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="16" cy="16" r="12" stroke="#C6A77A" stroke-width="1.5"/>
+                            <path d="M18.5 9.5v9.2a3.1 3.1 0 1 1-2.4-3" stroke="#F2ECE8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="brand-name">Jurab</span>
+                </a>
+            <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        </div>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="brand-logo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jgx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e88aa3"/><stop offset="100%" stop-color="#b83a5e"/></linearGradient></defs><circle cx="16" cy="16" r="13" stroke="url(#jgx1)" stroke-width="2.5"/><path d="M19 9v10.5a3.5 3.5 0 1 1-3.5-3.5" stroke="url(#jgx2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Jurab <span class="brand-sock" aria-hidden="true"><svg viewBox="0 0 64 80" width="24" height="30" xmlns="http://www.w3.org/2000/svg"><g class="sock-bob"><rect x="14" y="6" width="22" height="16" rx="5" fill="#ffffff" stroke="#f0b7c8" stroke-width="2"/><path d="M16 22 L16 50 Q16 60 27 63 L44 67 Q52 69 53 61 Q54 53 46 50 L36 47 L36 22 Z" fill="#f3c1d1" stroke="#d45a7a" stroke-width="2"/><line x1="16" y1="29" x2="36" y2="29" stroke="#ffffff" stroke-width="2" opacity="0.9"/><line x1="16" y1="35" x2="36" y2="35" stroke="#ffffff" stroke-width="2" opacity="0.9"/></g></svg></span></h2>
+                <p class="admin-badge"><i class="fas fa-shield-alt"></i> Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active" onclick="showSection('overview')">
+                    <i class="fas fa-chart-pie"></i> Overview
+                </a>
+                <a href="#users" class="nav-item" onclick="toggleSidebar(false);showSection('users')">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="#sellers" class="nav-item" onclick="toggleSidebar(false);showSection('sellers')">
+                    <i class="fas fa-store"></i> Sellers
+                </a>
+                <a href="#invites" class="nav-item" onclick="toggleSidebar(false);showSection('invites')">
+                    <i class="fas fa-link"></i> Seller Invites
+                </a>
+                <a href="#products" class="nav-item" onclick="toggleSidebar(false);showSection('products')">
+                    <i class="fas fa-tshirt"></i> All Products
+                </a>
+                <a href="#orders" class="nav-item" onclick="toggleSidebar(false);showSection('orders')">
+                    <i class="fas fa-shopping-bag"></i> All Orders
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="logout-btn" onclick="logoutAdmin(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1 id="sectionTitle">Admin Overview</h1>
+                    <p class="header-subtitle">Platform Management & Analytics</p>
+                </div>
+                <div class="header-right">
+                    <div class="admin-info">
+                        <div class="admin-avatar">A</div>
+                        <div class="admin-details">
+                            <p class="admin-name" id="adminName">Admin</p>
+                            <p class="admin-role">Administrator</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statUsers">-</h3>
+                            <p>Total Buyers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-store"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statSellers">-</h3>
+                            <p>Registered Sellers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tshirt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statProducts">-</h3>
+                            <p>Active Listings</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statRevenue">-</h3>
+                            <p>Order Value</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-line"></i> Recent Orders</h3>
+                        </div>
+                        <div class="orders-list" id="recentOrdersList">
+                            <p class="empty-note">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-plus"></i> New Sellers</h3>
+                        </div>
+                        <div class="sellers-list" id="newSellersList">
+                            <p class="empty-note">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users" class="content-section">
+                <div class="section-header"><h2>All Users</h2></div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr><td colspan="5" class="empty-note-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sellers Section -->
+            <section id="sellers" class="content-section">
+                <div class="section-header"><h2>All Sellers</h2></div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Seller ID</th>
+                                <th>Verified Name</th>
+                                <th>City</th>
+                                <th>Products</th>
+                                <th>Orders</th>
+                                <th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellersTableBody">
+                            <tr><td colspan="6" class="empty-note-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Seller Invites Section -->
+            <section id="invites" class="content-section">
+                <div class="section-header">
+                    <h2>Seller Invite Links</h2>
+                    <button class="btn btn-primary" onclick="generateSellerInvite()">
+                        <i class="fas fa-plus"></i> Generate New Invite
+                    </button>
+                </div>
+                <div class="invite-info-box">
+                    <p><i class="fas fa-shield-alt"></i> Only admins can create seller signup links. Share the generated link directly with the seller. Each link can be used once.</p>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Signup Link</th>
+                                <th>Used By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invitesTableBody">
+                            <tr><td colspan="5" class="empty-note-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="section-header"><h2>All Products</h2></div>
+
+                <div class="table-container" style="margin-bottom:1.5rem;">
+                    <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-color, #2D2629); display:flex; justify-content:space-between; gap:1rem; align-items:center; flex-wrap:wrap;">
+                        <div>
+                            <h3 style="margin:0; font-size:1rem;">Catalog Categories</h3>
+                            <p style="margin:0.35rem 0 0; color:#9C9296; font-size:0.85rem;">Socks-first launch. Toggle categories on/off for the storefront.</p>
+                        </div>
+                        <button class="btn-primary" id="saveCategorySettingsBtn" onclick="saveCategorySettings()" style="padding:0.7rem 1rem; border-radius:10px; border:none; cursor:pointer;">Save Category Settings</button>
+                    </div>
+                    <div id="categorySettingsList" style="padding:1rem 1.25rem; display:grid; gap:0.75rem;">
+                        <p class="empty-note">Loading category settings...</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr><td colspan="6" class="empty-note-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <div class="section-header"><h2>All Orders</h2></div>
+                <div class="table-container orders-table-wrap">
+                    <table class="data-table orders-data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Buyer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Custom Request</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <tr><td colspan="8" class="empty-note-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="ordersCards" class="orders-cards" aria-label="Orders list"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../js/config.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../pages/admin/admin.js"></script>
+</body>
+</html>

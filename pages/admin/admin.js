@@ -25,16 +25,29 @@ function emptyRow(cols, message) {
 function requireAdminSession() {
     const token = localStorage.getItem('thriftloop_token');
     const role = (localStorage.getItem('thriftloop_user_type') || '').toLowerCase();
-    if (!token) { window.location.href = '../../index.html'; return false; }
+    if (!token) { window.location.href = '/admin/'; return false; }
     if (role !== 'admin') {
-        if (role === 'admin') window.location.href = '../admin/admin.html';
-        else if (role === 'seller') window.location.href = '../seller/seller.html';
-        else if (role === 'customer') window.location.href = '../customer/customer.html';
-        else window.location.href = '../../index.html';
+        if (role === 'seller') window.location.href = '/seller/dashboard/';
+        else if (role === 'customer') window.location.href = '/account/';
+        else window.location.href = '/admin/';
         return false;
     }
     return true;
 }
+
+async function logoutAdmin() {
+    const token = localStorage.getItem('thriftloop_token');
+    try {
+        if (token && window.JurabAPI) {
+            await window.JurabAPI.request('/api/auth/logout', { method: 'POST', headers: window.JurabAPI.authHeaders() });
+        }
+    } catch (e) { /* ignore */ }
+    localStorage.removeItem('thriftloop_token');
+    localStorage.removeItem('thriftloop_user_type');
+    localStorage.removeItem('thriftloop_current_user');
+    window.location.href = '/admin/';
+}
+window.logoutAdmin = logoutAdmin;
 
 async function apiGet(path) {
     if (!ADMIN_API()) throw new Error('API unavailable');
@@ -298,7 +311,7 @@ async function generateSellerInvite() {
 }
 
 function getSellerInviteLink(token) {
-    return new URL('../seller/seller-signup.html?invite=' + encodeURIComponent(token), window.location.href).toString();
+    return new URL('/pages/seller/seller-signup.html?invite=' + encodeURIComponent(token), window.location.origin).toString();
 }
 
 async function copyInviteLink(token) {
