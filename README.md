@@ -60,16 +60,17 @@ python3 server.py
 ```
 
 - API: `http://localhost:3001`
-- Admin (auto-created on first run): `admin@thriftloop.com` / `admin123`
-  (override with `THRIFTLOOP_ADMIN_EMAIL` / `THRIFTLOOP_ADMIN_PASSWORD`; the env value
-  also resets the password on restart)
+- Admin is created once on first run when `THRIFTLOOP_ADMIN_PASSWORD` is set
+  (and `THRIFTLOOP_ADMIN_EMAIL` optionally overrides the email). No default admin
+  password is used, existing admin accounts are preserved, and passwords are not
+  reset automatically on restart.
 - Local data: `backend/data/thriftloop.db`; local uploads: `backend/uploads/`
 - Production: set `DATABASE_URL` to a Postgres connection string. Accounts, orders,
   products and uploaded images are then stored in Postgres so they survive Render
   sleep/restarts (a Free Render web service has no persistent disk).
 - Password recovery: configure SMTP (`THRIFTLOOP_SMTP_*`) and/or Twilio
   (`TWILIO_*`) or Fast2SMS (`FAST2SMS_API_KEY`) to deliver 6-digit reset codes.
-  `THRIFTLOOP_OTP_DEBUG=1` is for local testing only and must stay off in production.
+  OTP codes are never returned by the API.
 - Online payments: set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Without them,
   checkout falls back to cash on delivery.
 
@@ -119,8 +120,7 @@ SweetSite/
 ```
 
 ## Accounts
-- **Admin**: created on first backend run (defaults to `admin@thriftloop.com` / `admin123`
-  unless overridden by environment variables)
+- **Admin**: secure one-time initialization via environment variables (`THRIFTLOOP_ADMIN_EMAIL` / `THRIFTLOOP_ADMIN_PASSWORD`) when no admin account exists. No default password; existing admin account is preserved.
 - **Seller**: invite-only. Admin generates a single-use link from Seller Invites.
 - **Customer**: buyers create their own account from the login modal.
 

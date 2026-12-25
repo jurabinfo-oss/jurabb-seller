@@ -6,6 +6,8 @@ import os
 import re
 import secrets
 import smtplib
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from email.message import EmailMessage
@@ -26,8 +28,10 @@ from auth import hash_password, verify_password, create_session_token, session_e
 UPLOAD_DIR = Path(os.environ.get("THRIFTLOOP_UPLOAD_DIR", str(BASE_DIR / "uploads")))
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-ADMIN_EMAIL = os.environ.get("THRIFTLOOP_ADMIN_EMAIL", "admin@thriftloop.com")
-ADMIN_PASSWORD = os.environ.get("THRIFTLOOP_ADMIN_PASSWORD", "admin123")
+ADMIN_EMAIL = os.environ.get("THRIFTLOOP_ADMIN_EMAIL", "admin@thriftloop.com").strip().lower()
+# Admin password is used ONLY for secure one-time initialization when no admin
+# account exists. Never set a default password and never reset automatically.
+ADMIN_PASSWORD = os.environ.get("THRIFTLOOP_ADMIN_PASSWORD", "")
 
 
 def json_response(handler, status, data):
@@ -53,6 +57,53 @@ def read_json(handler):
     if not raw:
         return {}
     return json.loads(raw.decode("utf-8"))
+
+
+_RATE_LIMIT = {}
+_RATE_LIMIT_LOCK = threading.Lock()
+
+
+def get_client_ip(handler):
+    forwarded = handler.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()[:100] or "unknown"
+    return (handler.client_address[0] if handler.client_address else "unknown")[:100]
+
+
+def rate_limit_hit(key, limit, window_seconds):
+    now = time.time()
+    with _RATE_LIMIT_LOCK:
+        # Opportunistic cleanup to keep memory bounded.
+        if len(_RATE_LIMIT) > 5000:
+            stale = [k for k, v in _RATE_LIMIT.items() if now - v[0] >= window_seconds]
+            for k in stale:
+                _RATE_LIMIT.pop(k, None)
+        entry = _RATE_LIMIT.get(key)
+        if not entry or now - entry[0] >= window_seconds:
+            _RATE_LIMIT[key] = [now, 1]
+            return False, 0
+        entry[1] += 1
+        if entry[1] > limit:
+            retry_after = int(window_seconds - (now - entry[0])) + 1
+            return True, max(retry_after, 1)
+        return False, 0
+
+
+def enforce_rate_limit(handler, key, limit, window_seconds, message):
+    limited, retry_after = rate_limit_hit(key, limit, window_seconds)
+    if limited:
+        handler.send_response(429)
+        handler.send_header("Content-Type", "application/json; charset=utf-8")
+        handler.send_header("Retry-After", str(retry_after))
+        handler.send_header("Access-Control-Allow-Origin", "*")
+        handler.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        handler.send_header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
+        body = json.dumps({"error": message, "retry_after_seconds": retry_after}).encode("utf-8")
+        handler.send_header("Content-Length", str(len(body)))
+        handler.end_headers()
+        handler.wfile.write(body)
+        return True
+    return False
 
 
 def get_bearer_token(handler):
@@ -196,21 +247,29 @@ def ensure_photo_views_table():
 def ensure_admin_user():
     conn = get_conn()
     cur = conn.cursor()
-    cur.execute("SELECT id, role FROM users WHERE email = ?", (ADMIN_EMAIL.lower(),))
+    cur.execute("SELECT id, role FROM users WHERE email = ?", (ADMIN_EMAIL,))
     row = cur.fetchone()
     if not row:
+        if not ADMIN_PASSWORD:
+            conn.close()
+            print(
+                "[SECURITY] Admin account not created: set THRIFTLOOP_ADMIN_PASSWORD "
+                "for secure one-time admin initialization."
+            )
+            return
         cur.execute(
             "INSERT INTO users (email,password_hash,role,name,created_at) VALUES (?,?,?,?,?)",
-            (ADMIN_EMAIL.lower(), hash_password(ADMIN_PASSWORD), "admin", "Admin", now_iso()),
+            (ADMIN_EMAIL, hash_password(ADMIN_PASSWORD), "admin", "Admin", now_iso()),
         )
-    else:
-        # The env var is authoritative, so changing THRIFTLOOP_ADMIN_PASSWORD
-        # in the host (e.g. Render) actually resets the admin password.
-        cur.execute(
-            "UPDATE users SET password_hash = ?, role = 'admin' WHERE id = ?",
-            (hash_password(ADMIN_PASSWORD), row["id"]),
-        )
-    conn.commit()
+        conn.commit()
+        conn.close()
+        print(f"[SECURITY] Admin account created for {ADMIN_EMAIL}.")
+        return
+
+    # Preserve existing admin account. Never reset password automatically on restart.
+    if row["role"] != "admin":
+        cur.execute("UPDATE users SET role = 'admin' WHERE id = ?", (row["id"],))
+        conn.commit()
     conn.close()
 
 
@@ -322,8 +381,7 @@ def mask_destination(channel, destination):
     return ("******" + digits[-4:]) if len(digits) >= 4 else destination
 
 
-def otp_debug_enabled():
-    return os.environ.get("THRIFTLOOP_OTP_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}
+# OTP debug mode intentionally removed: never return reset codes in API responses.
 
 
 def smtp_configured():
@@ -761,7 +819,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/auth/login":
             data = read_json(self)
+            ip = get_client_ip(self)
             email = (data.get("email") or "").strip().lower()
+            if enforce_rate_limit(self, f"login:ip:{ip}", 20, 300, "Too many login attempts. Please wait and try again."):
+                return
+            if email and enforce_rate_limit(self, f"login:account:{email}", 10, 300, "Too many login attempts for this account. Please wait and try again."):
+                return
             password = data.get("password") or ""
             role = data.get("role")
             conn = get_conn()
@@ -835,6 +898,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/auth/forgot-password":
             data = read_json(self)
             identifier = (data.get("identifier") or "").strip()
+            ip = get_client_ip(self)
+            if enforce_rate_limit(self, f"forgot:ip:{ip}", 10, 600, "Too many password reset requests. Please wait and try again."):
+                return
+            if identifier and enforce_rate_limit(self, f"forgot:id:{identifier.lower()}", 5, 600, "Too many password reset requests. Please wait and try again."):
+                return
             if not identifier:
                 return json_response(self, 400, {"error": "Email address or mobile number required"})
 
@@ -854,7 +922,7 @@ class Handler(BaseHTTPRequestHandler):
                 return json_response(self, 429, {"error": "Please wait a moment before requesting another code"})
 
             provider_ready = smtp_configured() if channel == "email" else sms_configured()
-            if not provider_ready and not otp_debug_enabled():
+            if not provider_ready:
                 conn.close()
                 provider = "Email" if channel == "email" else "SMS"
                 return json_response(self, 503, {
@@ -863,14 +931,13 @@ class Handler(BaseHTTPRequestHandler):
                 })
 
             code = f"{secrets.randbelow(1000000):06d}"
-            if provider_ready:
-                if channel == "email":
-                    sent, error = send_email_otp(destination, code)
-                else:
-                    sent, error = send_sms_otp(destination, code)
-                if not sent:
-                    conn.close()
-                    return json_response(self, 502, {"error": error or "Could not send the verification code"})
+            if channel == "email":
+                sent, error = send_email_otp(destination, code)
+            else:
+                sent, error = send_sms_otp(destination, code)
+            if not sent:
+                conn.close()
+                return json_response(self, 502, {"error": error or "Could not send the verification code"})
 
             expires_at = (datetime.now(timezone.utc) + timedelta(minutes=OTP_TTL_MINUTES)).isoformat()
             cur.execute(
@@ -886,19 +953,20 @@ class Handler(BaseHTTPRequestHandler):
             conn.commit()
             conn.close()
 
-            response = {
+            return json_response(self, 200, {
                 "ok": True,
                 "channel": channel,
                 "destination": mask_destination(channel, destination),
-            }
-            if otp_debug_enabled():
-                response["debug_code"] = code
-                response["debug_notice"] = "Test mode is enabled. Do not use this in production."
-            return json_response(self, 200, response)
+            })
 
         if path == "/api/auth/reset-password":
             data = read_json(self)
+            ip = get_client_ip(self)
             identifier = (data.get("identifier") or "").strip()
+            if enforce_rate_limit(self, f"reset:ip:{ip}", 20, 600, "Too many reset attempts. Please wait and try again."):
+                return
+            if identifier and enforce_rate_limit(self, f"reset:id:{identifier.lower()}", 10, 600, "Too many reset attempts. Please wait and try again."):
+                return
             code = (data.get("code") or "").strip()
             password = data.get("password") or ""
             if not identifier or not code or not password:
@@ -1277,9 +1345,11 @@ class Handler(BaseHTTPRequestHandler):
             return json_response(self, 200, {"ok": True, "orders": orders})
 
         if path == "/api/orders":
-            # allow guest checkout for demo too? better require customer auth if available, but accept body
+            # Legacy single-item endpoint: protected. No guest checkout.
+            user = require_role(self, ["customer"])
+            if not user:
+                return
             data = read_json(self)
-            user = get_current_user(self)
             product_id = data.get("product_id")
             buyer_delivery_address = (data.get("buyer_delivery_address") or "").strip()
             buyer_phone = (data.get("buyer_phone") or "").strip()
@@ -1300,7 +1370,7 @@ class Handler(BaseHTTPRequestHandler):
                    (order_code,product_id,buyer_user_id,seller_user_id,buyer_name,buyer_phone,buyer_delivery_address,preferred_delivery_time,note,status,amount,created_at,updated_at)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    order_code, p["id"], (user["id"] if user and user["role"] == "customer" else None),
+                    order_code, p["id"], user["id"],
                     p["seller_user_id"], (user.get("name") if user else None), buyer_phone,
                     buyer_delivery_address, preferred_delivery_time, note,
                     "requested", p["price"], now_iso(), now_iso(),
@@ -1343,17 +1413,54 @@ class Handler(BaseHTTPRequestHandler):
 
         if m := re.match(r"^/api/sellers/(\d+)/reviews$", path):
             sid = int(m.group(1))
+            user = require_role(self, ["customer"])
+            if not user:
+                return
             data = read_json(self)
-            user = get_current_user(self)
-            rating = int(data.get("rating") or 0)
+            try:
+                rating = int(data.get("rating") or 0)
+            except (TypeError, ValueError):
+                rating = 0
             text = (data.get("text") or "").strip()
+            order_id = data.get("order_id")
             if rating < 1 or rating > 5 or not text:
                 return json_response(self, 400, {"error": "rating 1-5 and text required"})
+
             conn = get_conn()
             cur = conn.cursor()
+            cur.execute("SELECT id FROM users WHERE id = ? AND role = 'seller'", (sid,))
+            if not cur.fetchone():
+                conn.close()
+                return json_response(self, 404, {"error": "Seller not found"})
+
+            if order_id is not None:
+                try:
+                    order_id = int(order_id)
+                except (TypeError, ValueError):
+                    conn.close()
+                    return json_response(self, 400, {"error": "Invalid order_id"})
+                cur.execute(
+                    "SELECT id, seller_user_id, buyer_user_id, status FROM orders WHERE id = ?",
+                    (order_id,),
+                )
+                order = cur.fetchone()
+                if not order or order["buyer_user_id"] != user["id"] or order["seller_user_id"] != sid:
+                    conn.close()
+                    return json_response(self, 403, {"error": "Order is not eligible for this review"})
+                if order["status"] != "delivered":
+                    conn.close()
+                    return json_response(self, 400, {"error": "Reviews are allowed after delivery"})
+                cur.execute(
+                    "SELECT id FROM reviews WHERE seller_user_id = ? AND buyer_user_id = ? AND order_id = ?",
+                    (sid, user["id"], order_id),
+                )
+                if cur.fetchone():
+                    conn.close()
+                    return json_response(self, 409, {"error": "Review already exists for this order"})
+
             cur.execute(
                 "INSERT INTO reviews (seller_user_id,buyer_user_id,order_id,rating,text,created_at) VALUES (?,?,?,?,?,?)",
-                (sid, (user["id"] if user else None), data.get("order_id"), rating, text, now_iso()),
+                (sid, user["id"], order_id, rating, text, now_iso()),
             )
             conn.commit()
             rid = cur.lastrowid
@@ -1529,7 +1636,6 @@ def run(host="0.0.0.0", port=3001):
     ensure_photo_views_table()
     httpd = ThreadingHTTPServer((host, port), Handler)
     print(f"Jurab backend running on http://{host}:{port}")
-    print(f"Admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
     httpd.serve_forever()
 
 

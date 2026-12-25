@@ -18,7 +18,7 @@ Server starts on `http://localhost:3001` by default.
 Environment variables:
 - `PORT` (default `3001`)
 - `THRIFTLOOP_ADMIN_EMAIL` (default `admin@thriftloop.com`)
-- `THRIFTLOOP_ADMIN_PASSWORD` (default `admin123`)
+- `THRIFTLOOP_ADMIN_PASSWORD` - required for **secure one-time admin initialization** when no admin account exists. No default password is used. Existing admin accounts are preserved and are **not** reset automatically on restart.
 - `DATABASE_URL` - Postgres connection string. When set, all data and uploaded
   images are stored in Postgres instead of local files. This is required on Render,
   where Free web services lose their local filesystem on sleep/restart/redeploy.
@@ -32,11 +32,9 @@ photos go to `backend/uploads/`.
   `THRIFTLOOP_SMTP_FROM`, `THRIFTLOOP_SMTP_SSL` (optional) - email OTP delivery
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` - SMS OTP delivery
 - `FAST2SMS_API_KEY` - alternative India SMS OTP provider
-- `THRIFTLOOP_OTP_DEBUG=1` - local testing only. Returns the code in the API response.
-  Never enable this on a public production site.
 
 If neither email nor SMS is configured, password recovery returns HTTP 503 with a
-clear "not configured" message instead of exposing a code.
+clear "not configured" message. OTP codes are never returned by the API.
 
 ### Payments
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` - enables online payments through Razorpay
