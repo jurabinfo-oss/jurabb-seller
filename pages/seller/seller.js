@@ -52,6 +52,7 @@ async function logoutSeller() {
         }
     } catch (e) { /* ignore */ }
     localStorage.removeItem('thriftloop_token');
+    localStorage.removeItem('thriftloop_refresh_token');
     localStorage.removeItem('thriftloop_user_type');
     localStorage.removeItem('thriftloop_current_user');
     window.location.href = '/seller/';
@@ -120,7 +121,7 @@ async function loadProducts() {
                 <tr>
                     <td>
                         <div class="product-cell">
-                            ${p.image_path ? `<img src="${esc(apiBase() + p.image_path)}" alt="${esc(p.name)}">` : ''}
+                            ${p.image_path ? `<img src="${esc((/^https?:\/\//i.test(p.image_path) ? p.image_path : apiBase() + p.image_path))}" alt="${esc(p.name)}">` : ''}
                             <span>${esc(p.name)}</span>
                         </div>
                     </td>
@@ -303,7 +304,7 @@ async function addProduct(e) {
     try {
         const res = await fetch(window.JurabAPI.base + '/api/seller/products', {
             method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('thriftloop_token') || '') },
+            headers: window.JurabAPI.authHeaders(),
             body: fd
         });
         const data = await res.json();

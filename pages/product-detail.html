@@ -284,7 +284,9 @@
         function imgUrl(path) {
             if (!path) return NO_IMG;
             if (path.startsWith('http') || path.startsWith('data:')) return path;
-            return apiBase() + path;
+            if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
+    return apiBase() + path;
         }
 
         function setText(id, value) {

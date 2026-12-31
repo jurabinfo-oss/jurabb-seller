@@ -39,6 +39,8 @@ const apiBase = () => (window.JurabAPI && window.JurabAPI.base) || '';
 function imageUrl(path) {
     if (!path) return NO_IMAGE;
     if (path.startsWith('http') || path.startsWith('data:')) return path;
+    if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
     return apiBase() + path;
 }
 
@@ -787,6 +789,7 @@ function setupMobileMenu() {
 
 function storeApiSession(data) {
     if (data && data.token) localStorage.setItem('thriftloop_token', data.token);
+        if (data.refresh_token) localStorage.setItem('thriftloop_refresh_token', data.refresh_token);
     if (data && data.user) {
         localStorage.setItem('thriftloop_current_user', JSON.stringify(data.user));
         localStorage.setItem('thriftloop_user_type', data.user.role || 'customer');

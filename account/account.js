@@ -138,6 +138,7 @@ async function handleLogin(e) {
             return;
         }
         localStorage.setItem('thriftloop_token', data.token);
+        if (data.refresh_token) localStorage.setItem('thriftloop_refresh_token', data.refresh_token);
         localStorage.setItem('thriftloop_user_type', 'customer');
         localStorage.setItem('thriftloop_current_user', JSON.stringify(user));
         const next = nextDestination();
@@ -163,6 +164,7 @@ async function handleSignup(e) {
             body: JSON.stringify({ email, password, name, phone })
         });
         localStorage.setItem('thriftloop_token', data.token);
+        if (data.refresh_token) localStorage.setItem('thriftloop_refresh_token', data.refresh_token);
         localStorage.setItem('thriftloop_user_type', 'customer');
         localStorage.setItem('thriftloop_current_user', JSON.stringify(data.user || {}));
         const next = nextDestination();

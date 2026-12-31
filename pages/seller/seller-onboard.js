@@ -123,7 +123,11 @@ async function completeSignup() {
     fd.append('photo', file);
 
     try {
-        const res = await fetch(JurabAPI.base + '/api/seller/signup', { method: 'POST', body: fd });
+        const res = await fetch(JurabAPI.base + '/api/seller/signup', {
+            method: 'POST',
+            headers: (window.JurabAPI && window.JurabAPI.authHeaders) ? window.JurabAPI.authHeaders() : {},
+            body: fd
+        });
         let data = {};
         try { data = await res.json(); } catch (e) { /* ignore */ }
         if (!res.ok) {
@@ -132,6 +136,7 @@ async function completeSignup() {
             return;
         }
         localStorage.setItem('thriftloop_token', data.token);
+        if (data.refresh_token) localStorage.setItem('thriftloop_refresh_token', data.refresh_token);
         localStorage.setItem('thriftloop_current_user', JSON.stringify(normalizeSellerUserFromApi(data.user)));
         localStorage.setItem('thriftloop_user_type', 'seller');
         alert('Seller account created successfully!\nYou will hand over orders at your nearby handover address. Jurab will deliver to customers.\nRedirecting to Seller Dashboard...');

@@ -7,3 +7,11 @@ backend/__pycache__/
 # Build artifacts
 *.zip
 .DS_Store
+
+# Migration script deps (local)
+scripts/node_modules/
+scripts/.env
+scripts/.env.*
+
+# Supabase local temp
+supabase/.temp/

@@ -43,6 +43,7 @@ async function logoutAdmin() {
         }
     } catch (e) { /* ignore */ }
     localStorage.removeItem('thriftloop_token');
+    localStorage.removeItem('thriftloop_refresh_token');
     localStorage.removeItem('thriftloop_user_type');
     localStorage.removeItem('thriftloop_current_user');
     window.location.href = '/admin/';
