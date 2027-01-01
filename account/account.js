@@ -5,14 +5,18 @@ function setText(id, value) { const el = document.getElementById(id); if (el) el
 function showMsg(id, text, type) { const el = document.getElementById(id); if (!el) return; el.className = 'auth-message show ' + (type||'error'); el.textContent = text; }
 function clearMsg(id) { const el = document.getElementById(id); if (!el) return; el.className = 'auth-message'; el.textContent=''; }
 
-function showSection(sectionName) {
+function showSection(sectionName, evt) {
     document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(sectionName);
     if (target) target.classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    if (event && event.target) {
-        const nav = event.target.closest('.nav-item') || event.target;
-        nav.classList.add('active');
+    document.querySelectorAll('.account-nav-btn').forEach(n => n.classList.remove('active'));
+    const e = evt || (typeof event !== 'undefined' ? event : null);
+    if (e && e.target) {
+        const btn = e.target.closest('.account-nav-btn') || e.target;
+        btn.classList.add('active');
+    } else {
+        const btn = document.querySelector('.account-nav-btn[data-section="' + sectionName + '"]');
+        if (btn) btn.classList.add('active');
     }
     setText('sectionTitle', sectionName === 'orders' ? 'My Orders' : 'My Profile');
 }
